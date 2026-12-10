@@ -8,6 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Azan Desk Clock</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js" defer></script>
   <style>
     :root {
       --bg-outer: #070b14;
@@ -53,8 +54,8 @@
     }
 
     .clock-bezel {
-      width: min(96vw, calc(84dvh * (240 / 296)), 430px);
-      aspect-ratio: 240 / 296;
+      width: min(96vw, calc(84dvh * (240 / 316)), 430px);
+      aspect-ratio: 240 / 316;
       border-radius: 22px;
       padding: 5px;
       background: linear-gradient(145deg, #273449, #0f172a);
@@ -65,7 +66,7 @@
     }
 
     .clock-bezel.dial-expanded {
-      width: min(98vw, calc(87dvh * (240 / 296)), 460px);
+      width: min(98vw, calc(87dvh * (240 / 316)), 460px);
     }
 
     .clock-screen {
@@ -77,7 +78,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 3.2% 4%;
+      padding: 3% 3.8%;
       background: #0b132b;
       user-select: none;
     }
@@ -153,7 +154,7 @@
     }
 
     .clock-hm {
-      font-size: clamp(32px, 10.5vw, 48px);
+      font-size: clamp(30px, 10vw, 46px);
       font-weight: 800;
       letter-spacing: -1px;
       color: #ffffff;
@@ -168,7 +169,7 @@
     }
 
     .clock-sec {
-      font-size: clamp(13px, 3.8vw, 17px);
+      font-size: clamp(12.5px, 3.6vw, 16px);
       font-weight: 700;
       color: #fbbf24;
     }
@@ -196,27 +197,34 @@
       font-weight: 700;
     }
 
+    /* Enlarged Hijri + Moon + Quran Reading Card */
     .hijri-moon-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: rgba(9, 15, 28, 0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      padding: 7px 9px;
+    }
+
+    .hijri-moon-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: rgba(9, 15, 28, 0.62);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 10px;
-      padding: 5px 8px;
     }
 
     .hijri-info {
       display: flex;
       flex-direction: column;
-      gap: 1px;
+      gap: 1.5px;
       min-width: 0;
     }
 
     .hijri-date-text {
-      font-size: clamp(10.5px, 3vw, 12.5px);
+      font-size: clamp(11px, 3.1vw, 13px);
       font-weight: 700;
       color: #fef08a;
       white-space: nowrap;
@@ -240,7 +248,7 @@
     .moon-widget {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       flex-shrink: 0;
     }
 
@@ -250,14 +258,52 @@
     }
 
     .moon-illum {
-      font-size: clamp(9.5px, 2.7vw, 11px);
+      font-size: clamp(10px, 2.8vw, 11.5px);
       font-weight: 700;
       color: #f8fafc;
     }
 
     .moon-phase-name {
-      font-size: clamp(8px, 2.2vw, 9.5px);
+      font-size: clamp(8.5px, 2.3vw, 10px);
       color: #cbd5e1;
+    }
+
+    .moon-reading-box {
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding-top: 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5px;
+    }
+
+    .common-fatiha-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: clamp(9.5px, 2.7vw, 11px);
+      color: #fde68a;
+      font-weight: 700;
+    }
+
+    .common-fatiha-pill {
+      background: rgba(251, 191, 36, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fef08a;
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: 0.88em;
+      white-space: nowrap;
+    }
+
+    .today-portion-line {
+      font-size: clamp(10px, 2.9vw, 12px);
+      font-weight: 600;
+      color: #e0f2fe;
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .prayer-area {
@@ -335,12 +381,12 @@
     }
 
     .clock-screen.dial-mode .clock-hm {
-      font-size: clamp(24px, 7.2vw, 34px);
+      font-size: clamp(23px, 7vw, 32px);
     }
 
     .prayer-area.dial-active {
       margin: 1px 0;
-      flex: 1.45;
+      flex: 1.35;
     }
 
     .analog-wrap {
@@ -525,7 +571,7 @@
       padding: 8px 10px;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
     }
 
     .today-quran-title {
@@ -534,11 +580,17 @@
       color: #7dd3fc;
     }
 
+    .today-quran-common {
+      font-size: 12px;
+      font-weight: 700;
+      color: #fde68a;
+    }
+
     .today-quran-surahs {
       font-size: 13px;
       font-weight: 600;
-      color: #fef08a;
-      line-height: 1.35;
+      color: #f8fafc;
+      line-height: 1.4;
     }
 
     .quran-days-list {
@@ -574,7 +626,7 @@
     .quran-day-left {
       display: flex;
       flex-direction: column;
-      gap: 1px;
+      gap: 1.5px;
       min-width: 0;
     }
 
@@ -636,20 +688,31 @@
             </div>
           </div>
 
+          <!-- Enlarged Hijri + Moon + Daily Quran Reading Section -->
           <div class="hijri-moon-card screen-layer">
-            <div class="hijri-info">
-              <div class="hijri-date-text" id="hijriDateText">29 Jumada II 1448 AH</div>
-              <div class="hijri-sub-row">
-                <span id="hijriWeekday">Al-Khamis</span>
-                <span class="sunset-tag" id="sunsetDayNote">• Rolls over at Maghrib</span>
+            <div class="hijri-moon-top">
+              <div class="hijri-info">
+                <div class="hijri-date-text" id="hijriDateText">29 Jumada II 1448 AH</div>
+                <div class="hijri-sub-row">
+                  <span id="hijriWeekday">Al-Khamis</span>
+                  <span class="sunset-tag" id="sunsetDayNote">• Rolls over at Maghrib</span>
+                </div>
+              </div>
+              <div class="moon-widget">
+                <div class="moon-meta">
+                  <div class="moon-illum" id="moonIllumText">0.4%</div>
+                  <div class="moon-phase-name" id="moonPhaseName">New Moon</div>
+                </div>
+                <div id="moonSvgContainer"></div>
               </div>
             </div>
-            <div class="moon-widget">
-              <div class="moon-meta">
-                <div class="moon-illum" id="moonIllumText">0.4%</div>
-                <div class="moon-phase-name" id="moonPhaseName">New Moon</div>
+
+            <div class="moon-reading-box">
+              <div class="common-fatiha-line">
+                <span id="clockReadingDayLabel">Day 1 Reading</span>
+                <span class="common-fatiha-pill">Daily: سورة الفاتحة</span>
               </div>
-              <div id="moonSvgContainer"></div>
+              <div class="today-portion-line" id="clockTodaySurahsText">سورة البقرة</div>
             </div>
           </div>
 
@@ -774,8 +837,9 @@
         </div>
 
         <div class="today-quran-box">
-          <div class="today-quran-title" id="todayQuranHeading">Day 1 Reading</div>
-          <div class="today-quran-surahs" id="todayQuranSurahs">Al-Fatihah, Al-Baqarah</div>
+          <div class="today-quran-title" id="todayQuranHeading">Current Hijri Day 1 Reading</div>
+          <div class="today-quran-common">Daily Common: سورة الفاتحة (Al-Fatihah)</div>
+          <div class="today-quran-surahs" id="todayQuranSurahs">سورة البقرة</div>
         </div>
 
         <div class="form-grid">
@@ -788,16 +852,18 @@
             <button class="btn" id="jumpTodayBtn" type="button">Jump to Current Day</button>
           </div>
           <div class="form-field full">
-            <label for="quranSurahsInput">Surahs for This Day (comma or new-line separated)</label>
-            <textarea id="quranSurahsInput" placeholder="e.g. Al-Fatihah, Al-Anfal, At-Tawbah"></textarea>
+            <label for="quranSurahsInput">Additional Surahs for Day (comma or new-line separated; سورة الفاتحة is separate daily)</label>
+            <textarea id="quranSurahsInput" placeholder="e.g. Al-Anfal, At-Tawbah"></textarea>
           </div>
         </div>
 
         <div class="row-actions">
           <button class="btn btn-active" id="saveQuranDayBtn" type="button">💾 Save Day</button>
           <button class="btn" id="resetQuranPlanBtn" type="button">↺ Reset 30-Day Plan</button>
-          <span class="hint-text" id="quranSaveStatus">Saved locally</span>
+          <button class="btn btn-accent" id="downloadTxtBtn" type="button">📄 Download .TXT</button>
+          <button class="btn btn-accent" id="downloadPdfBtn" type="button">📑 Download .PDF</button>
         </div>
+        <span class="hint-text" id="quranSaveStatus">Saved locally • All 114 Surahs supported in Arabic</span>
 
         <div class="section-title">All 30 Days</div>
         <div class="quran-days-list" id="quranDaysList"></div>
@@ -809,7 +875,7 @@
 
   <script>
     (() => {
-      const STORAGE_KEY = "azan_clock_7_state_v3";
+      const STORAGE_KEY = "azan_clock_7_state_v4";
       const DB_NAME = "AzanClockAudioDB";
       const STORE_NAME = "audioFiles";
       const AUDIO_KEY = "customAzan";
@@ -832,38 +898,156 @@
         "Al-Khamis", "Al-Jumu'ah", "Al-Sabt"
       ];
 
-      // Default 30-day schedule covering all 114 Surahs across 30 days
+      // All 114 Surahs with Arabic names
+      const ALL_114_SURAHS = [
+        { num: 1, en: "Al-Fatihah", ar: "سورة الفاتحة" },
+        { num: 2, en: "Al-Baqarah", ar: "سورة البقرة" },
+        { num: 3, en: "Aal-e-Imran", ar: "سورة آل عمران" },
+        { num: 4, en: "An-Nisa", ar: "سورة النساء" },
+        { num: 5, en: "Al-Ma'idah", ar: "سورة المائدة" },
+        { num: 6, en: "Al-An'am", ar: "سورة الأنعام" },
+        { num: 7, en: "Al-A'raf", ar: "سورة الأعراف" },
+        { num: 8, en: "Al-Anfal", ar: "سورة الأنفال" },
+        { num: 9, en: "At-Tawbah", ar: "سورة التوبة" },
+        { num: 10, en: "Yunus", ar: "سورة يونس" },
+        { num: 11, en: "Hud", ar: "سورة هود" },
+        { num: 12, en: "Yusuf", ar: "سورة يوسف" },
+        { num: 13, en: "Ar-Ra'd", ar: "سورة الرعد" },
+        { num: 14, en: "Ibrahim", ar: "سورة إبراهيم" },
+        { num: 15, en: "Al-Hijr", ar: "سورة الحجر" },
+        { num: 16, en: "An-Nahl", ar: "سورة النحل" },
+        { num: 17, en: "Al-Isra", ar: "سورة الإسراء" },
+        { num: 18, en: "Al-Kahf", ar: "سورة الكهف" },
+        { num: 19, en: "Maryam", ar: "سورة مريم" },
+        { num: 20, en: "Ta-Ha", ar: "سورة طه" },
+        { num: 21, en: "Al-Anbiya", ar: "سورة الأنبياء" },
+        { num: 22, en: "Al-Hajj", ar: "سورة الحج" },
+        { num: 23, en: "Al-Mu'minun", ar: "سورة المؤمنون" },
+        { num: 24, en: "An-Nur", ar: "سورة النور" },
+        { num: 25, en: "Al-Furqan", ar: "سورة الفرقان" },
+        { num: 26, en: "Ash-Shu'ara", ar: "سورة الشعراء" },
+        { num: 27, en: "An-Naml", ar: "سورة النمل" },
+        { num: 28, en: "Al-Qasas", ar: "سورة القصص" },
+        { num: 29, en: "Al-Ankabut", ar: "سورة العنكبوت" },
+        { num: 30, en: "Ar-Rum", ar: "سورة الروم" },
+        { num: 31, en: "Luqman", ar: "سورة لقمان" },
+        { num: 32, en: "As-Sajdah", ar: "سورة السجدة" },
+        { num: 33, en: "Al-Ahzab", ar: "سورة الأحزاب" },
+        { num: 34, en: "Saba", ar: "سورة سبأ" },
+        { num: 35, en: "Fatir", ar: "سورة فاطر" },
+        { num: 36, en: "Ya-Sin", ar: "سورة يس" },
+        { num: 37, en: "As-Saffat", ar: "سورة الصافات" },
+        { num: 38, en: "Sad", ar: "سورة ص" },
+        { num: 39, en: "Az-Zumar", ar: "سورة الزمر" },
+        { num: 40, en: "Ghafir", ar: "سورة غافر" },
+        { num: 41, en: "Fussilat", ar: "سورة فصلت" },
+        { num: 42, en: "Ash-Shura", ar: "سورة الشورى" },
+        { num: 43, en: "Az-Zukhruf", ar: "سورة الزخرف" },
+        { num: 44, en: "Ad-Dukhan", ar: "سورة الدخان" },
+        { num: 45, en: "Al-Jathiyah", ar: "سورة الجاثية" },
+        { num: 46, en: "Al-Ahqaf", ar: "سورة الأحقاف" },
+        { num: 47, en: "Muhammad", ar: "سورة محمد" },
+        { num: 48, en: "Al-Fath", ar: "سورة الفتح" },
+        { num: 49, en: "Al-Hujurat", ar: "سورة الحجرات" },
+        { num: 50, en: "Qaf", ar: "سورة ق" },
+        { num: 51, en: "Adh-Dhariyat", ar: "سورة الذاريات" },
+        { num: 52, en: "At-Tur", ar: "سورة الطور" },
+        { num: 53, en: "An-Najm", ar: "سورة النجم" },
+        { num: 54, en: "Al-Qamar", ar: "سورة القمر" },
+        { num: 55, en: "Ar-Rahman", ar: "سورة الرحمن" },
+        { num: 56, en: "Al-Waqi'ah", ar: "سورة الواقعة" },
+        { num: 57, en: "Al-Hadid", ar: "سورة الحديد" },
+        { num: 58, en: "Al-Mujadila", ar: "سورة المجادلة" },
+        { num: 59, en: "Al-Hashr", ar: "سورة الحشر" },
+        { num: 60, en: "Al-Mumtahanah", ar: "سورة الممتحنة" },
+        { num: 61, en: "As-Saff", ar: "سورة الصف" },
+        { num: 62, en: "Al-Jumu'ah", ar: "سورة الجمعة" },
+        { num: 63, en: "Al-Munafiqun", ar: "سورة المنافقون" },
+        { num: 64, en: "At-Taghabun", ar: "سورة التغابن" },
+        { num: 65, en: "At-Talaq", ar: "سورة الطلاق" },
+        { num: 66, en: "At-Tahrim", ar: "سورة التحريم" },
+        { num: 67, en: "Al-Mulk", ar: "سورة الملك" },
+        { num: 68, en: "Al-Qalam", ar: "سورة القلم" },
+        { num: 69, en: "Al-Haqqah", ar: "سورة الحاقة" },
+        { num: 70, en: "Al-Ma'arij", ar: "سورة المعارج" },
+        { num: 71, en: "Nuh", ar: "سورة نوح" },
+        { num: 72, en: "Al-Jinn", ar: "سورة الجن" },
+        { num: 73, en: "Al-Muzzammil", ar: "سورة المزمل" },
+        { num: 74, en: "Al-Muddaththir", ar: "سورة المدثر" },
+        { num: 75, en: "Al-Qiyamah", ar: "سورة القيامة" },
+        { num: 76, en: "Al-Insan", ar: "سورة الإنسان" },
+        { num: 77, en: "Al-Mursalat", ar: "سورة المرسلات" },
+        { num: 78, en: "An-Naba", ar: "سورة النبأ" },
+        { num: 79, en: "An-Nazi'at", ar: "سورة النازعات" },
+        { num: 80, en: "Abasa", ar: "سورة عبس" },
+        { num: 81, en: "At-Takwir", ar: "سورة التكوير" },
+        { num: 82, en: "Al-Infitar", ar: "سورة الإنفطار" },
+        { num: 83, en: "Al-Mutaffifin", ar: "سورة المطففين" },
+        { num: 84, en: "Al-Inshiqaq", ar: "سورة الإنشقاق" },
+        { num: 85, en: "Al-Buruj", ar: "سورة البروج" },
+        { num: 86, en: "At-Tariq", ar: "سورة الطارق" },
+        { num: 87, en: "Al-A'la", ar: "سورة الأعلى" },
+        { num: 88, en: "Al-Ghashiyah", ar: "سورة الغاشية" },
+        { num: 89, en: "Al-Fajr", ar: "سورة الفجر" },
+        { num: 90, en: "Al-Balad", ar: "سورة البلد" },
+        { num: 91, en: "Ash-Shams", ar: "سورة الشمس" },
+        { num: 92, en: "Al-Layl", ar: "سورة الليل" },
+        { num: 93, en: "Ad-Duha", ar: "سورة الضحى" },
+        { num: 94, en: "Ash-Sharh", ar: "سورة الشرح" },
+        { num: 95, en: "At-Tin", ar: "سورة التين" },
+        { num: 96, en: "Al-Alaq", ar: "سورة العلق" },
+        { num: 97, en: "Al-Qadr", ar: "سورة القدر" },
+        { num: 98, en: "Al-Bayyinah", ar: "سورة البينة" },
+        { num: 99, en: "Az-Zalzalah", ar: "سورة الزلزلة" },
+        { num: 100, en: "Al-Adiyat", ar: "سورة العاديات" },
+        { num: 101, en: "Al-Qari'ah", ar: "سورة القارعة" },
+        { num: 102, en: "At-Takathur", ar: "سورة التكاثر" },
+        { num: 103, en: "Al-Asr", ar: "سورة العصر" },
+        { num: 104, en: "Al-Humazah", ar: "سورة الهمزة" },
+        { num: 105, en: "Al-Fil", ar: "سورة الفيل" },
+        { num: 106, en: "Quraysh", ar: "سورة قريش" },
+        { num: 107, en: "Al-Ma'un", ar: "سورة الماعون" },
+        { num: 108, en: "Al-Kawthar", ar: "سورة الكوثر" },
+        { num: 109, en: "Al-Kafirun", ar: "سورة الكافرون" },
+        { num: 110, en: "An-Nasr", ar: "سورة النصر" },
+        { num: 111, en: "Al-Masad", ar: "سورة المسد" },
+        { num: 112, en: "Al-Ikhlas", ar: "سورة الإخلاص" },
+        { num: 113, en: "Al-Falaq", ar: "سورة الفلق" },
+        { num: 114, en: "An-Nas", ar: "سورة الناس" }
+      ];
+
+      // Stored per day as additional Surahs beyond the separate daily common Surah Al-Fatihah
       const DEFAULT_QURAN_PLAN = {
-        1: ["Al-Fatihah", "Al-Baqarah"],
-        2: ["Al-Fatihah", "Aal-e-Imran"],
-        3: ["Al-Fatihah", "An-Nisa"],
-        4: ["Al-Fatihah", "Al-Ma'idah"],
-        5: ["Al-Fatihah", "Al-An'am"],
-        6: ["Al-Fatihah", "Al-A'raf"],
-        7: ["Al-Fatihah", "Al-Anfal", "At-Tawbah"],
-        8: ["Al-Fatihah", "Yunus", "Hud"],
-        9: ["Al-Fatihah", "Yusuf", "Ar-Ra'd", "Ibrahim"],
-        10: ["Al-Fatihah", "Al-Hijr", "An-Nahl"],
-        11: ["Al-Fatihah", "Al-Isra", "Al-Kahf"],
-        12: ["Al-Fatihah", "Maryam", "Ta-Ha"],
-        13: ["Al-Fatihah", "Al-Anbiya", "Al-Hajj"],
-        14: ["Al-Fatihah", "Al-Mu'minun", "An-Nur", "Al-Furqan"],
-        15: ["Al-Fatihah", "Ash-Shu'ara", "An-Naml", "Al-Qasas"],
-        16: ["Al-Fatihah", "Al-Ankabut", "Ar-Rum", "Luqman", "As-Sajdah"],
-        17: ["Al-Fatihah", "Al-Ahzab", "Saba", "Fatir", "Ya-Sin"],
-        18: ["Al-Fatihah", "As-Saffat", "Sad", "Az-Zumar"],
-        19: ["Al-Fatihah", "Ghafir", "Fussilat", "Ash-Shura"],
-        20: ["Al-Fatihah", "Az-Zukhruf", "Ad-Dukhan", "Al-Jathiyah", "Al-Ahqaf"],
-        21: ["Al-Fatihah", "Muhammad", "Al-Fath", "Al-Hujurat", "Qaf", "Adh-Dhariyat"],
-        22: ["Al-Fatihah", "At-Tur", "An-Najm", "Al-Qamar", "Ar-Rahman", "Al-Waqi'ah", "Al-Hadid"],
-        23: ["Al-Fatihah", "Al-Mujadila", "Al-Hashr", "Al-Mumtahanah", "As-Saff", "Al-Jumu'ah", "Al-Munafiqun"],
-        24: ["Al-Fatihah", "At-Taghabun", "At-Talaq", "At-Tahrim", "Al-Mulk", "Al-Qalam", "Al-Haqqah"],
-        25: ["Al-Fatihah", "Al-Ma'arij", "Nuh", "Al-Jinn", "Al-Muzzammil", "Al-Muddaththir", "Al-Qiyamah", "Al-Insan", "Al-Mursalat"],
-        26: ["Al-Fatihah", "An-Naba", "An-Nazi'at", "Abasa", "At-Takwir", "Al-Infitar", "Al-Mutaffifin", "Al-Inshiqaq", "Al-Buru", "At-Tariq"],
-        27: ["Al-Fatihah", "Al-A'la", "Al-Ghashiyah", "Al-Fajr", "Al-Balad", "Ash-Shams", "Al-Layl", "Ad-Duha", "Ash-Sharh", "At-Tin", "Al-Alaq", "Al-Qadr"],
-        28: ["Al-Fatihah", "Al-Bayyinah", "Az-Zalzalah", "Al-Adiyat", "Al-Qari'ah", "At-Takathur", "Al-Asr", "Al-Humazah", "Al-Fil", "Quraysh", "Al-Ma'un"],
-        29: ["Al-Fatihah", "Al-Kawthar", "Al-Kafirun", "An-Nasr", "Al-Masad", "Al-Ikhlas", "Al-Falaq", "An-Nas"],
-        30: ["Al-Fatihah", "Al-Baqarah (Review)", "Al-Ikhlas", "Al-Falaq", "An-Nas"]
+        1: ["Al-Baqarah"],
+        2: ["Aal-e-Imran"],
+        3: ["An-Nisa"],
+        4: ["Al-Ma'idah"],
+        5: ["Al-An'am"],
+        6: ["Al-A'raf"],
+        7: ["Al-Anfal", "At-Tawbah"],
+        8: ["Yunus", "Hud"],
+        9: ["Yusuf", "Ar-Ra'd", "Ibrahim"],
+        10: ["Al-Hijr", "An-Nahl"],
+        11: ["Al-Isra", "Al-Kahf"],
+        12: ["Maryam", "Ta-Ha"],
+        13: ["Al-Anbiya", "Al-Hajj"],
+        14: ["Al-Mu'minun", "An-Nur", "Al-Furqan"],
+        15: ["Ash-Shu'ara", "An-Naml", "Al-Qasas"],
+        16: ["Al-Ankabut", "Ar-Rum", "Luqman", "As-Sajdah"],
+        17: ["Al-Ahzab", "Saba", "Fatir", "Ya-Sin"],
+        18: ["As-Saffat", "Sad", "Az-Zumar"],
+        19: ["Ghafir", "Fussilat", "Ash-Shura"],
+        20: ["Az-Zukhruf", "Ad-Dukhan", "Al-Jathiyah", "Al-Ahqaf"],
+        21: ["Muhammad", "Al-Fath", "Al-Hujurat", "Qaf", "Adh-Dhariyat"],
+        22: ["At-Tur", "An-Najm", "Al-Qamar", "Ar-Rahman", "Al-Waqi'ah", "Al-Hadid"],
+        23: ["Al-Mujadila", "Al-Hashr", "Al-Mumtahanah", "As-Saff", "Al-Jumu'ah", "Al-Munafiqun"],
+        24: ["At-Taghabun", "At-Talaq", "At-Tahrim", "Al-Mulk", "Al-Qalam", "Al-Haqqah"],
+        25: ["Al-Ma'arij", "Nuh", "Al-Jinn", "Al-Muzzammil", "Al-Muddaththir", "Al-Qiyamah", "Al-Insan", "Al-Mursalat"],
+        26: ["An-Naba", "An-Nazi'at", "Abasa", "At-Takwir", "Al-Infitar", "Al-Mutaffifin", "Al-Inshiqaq", "Al-Buruj", "At-Tariq"],
+        27: ["Al-A'la", "Al-Ghashiyah", "Al-Fajr", "Al-Balad", "Ash-Shams", "Al-Layl", "Ad-Duha", "Ash-Sharh", "At-Tin", "Al-Alaq", "Al-Qadr"],
+        28: ["Al-Bayyinah", "Az-Zalzalah", "Al-Adiyat", "Al-Qari'ah", "At-Takathur", "Al-Asr", "Al-Humazah", "Al-Fil", "Quraysh", "Al-Ma'un"],
+        29: ["Al-Kawthar", "Al-Kafirun", "An-Nasr", "Al-Masad", "Al-Ikhlas", "Al-Falaq", "An-Nas"],
+        30: ["Al-Baqarah", "Ya-Sin", "Al-Mulk", "Al-Ikhlas", "Al-Falaq", "An-Nas"]
       };
 
       const DEFAULT_STATE = {
@@ -897,6 +1081,7 @@
       let chimeTimer = null;
       let customAudioUrl = null;
       let selectedQuranDay = 1;
+      let lastRenderedHijriDay = -1;
 
       // DOM elements
       const clockPage = document.getElementById("clockPage");
@@ -926,6 +1111,8 @@
       const moonIllumText = document.getElementById("moonIllumText");
       const moonPhaseName = document.getElementById("moonPhaseName");
       const moonSvgContainer = document.getElementById("moonSvgContainer");
+      const clockReadingDayLabel = document.getElementById("clockReadingDayLabel");
+      const clockTodaySurahsText = document.getElementById("clockTodaySurahsText");
       const bottomBanner = document.getElementById("bottomBanner");
       const bannerText = document.getElementById("bannerText");
       const bannerStopBtn = document.getElementById("bannerStopBtn");
@@ -967,8 +1154,38 @@
       const quranSurahsInput = document.getElementById("quranSurahsInput");
       const saveQuranDayBtn = document.getElementById("saveQuranDayBtn");
       const resetQuranPlanBtn = document.getElementById("resetQuranPlanBtn");
+      const downloadTxtBtn = document.getElementById("downloadTxtBtn");
+      const downloadPdfBtn = document.getElementById("downloadPdfBtn");
       const quranSaveStatus = document.getElementById("quranSaveStatus");
       const quranDaysList = document.getElementById("quranDaysList");
+
+      function formatSurahArabic(entry) {
+        const clean = String(entry || "").trim();
+        if (!clean) return "";
+        const norm = clean.toLowerCase().replace(/^surah\s+/i, "");
+        const match = ALL_114_SURAHS.find(
+          (s) =>
+            s.ar === clean ||
+            s.en.toLowerCase() === norm ||
+            s.en.toLowerCase().replace(/[^a-z]/g, "") === norm.replace(/[^a-z]/g, "") ||
+            String(s.num) === norm
+        );
+        return match ? match.ar : clean;
+      }
+
+      function formatSurahFull(entry) {
+        const clean = String(entry || "").trim();
+        if (!clean) return "";
+        const norm = clean.toLowerCase().replace(/^surah\s+/i, "");
+        const match = ALL_114_SURAHS.find(
+          (s) =>
+            s.ar === clean ||
+            s.en.toLowerCase() === norm ||
+            s.en.toLowerCase().replace(/[^a-z]/g, "") === norm.replace(/[^a-z]/g, "") ||
+            String(s.num) === norm
+        );
+        return match ? `${match.ar} (${match.en})` : clean;
+      }
 
       function loadState() {
         try {
@@ -1090,7 +1307,6 @@
         };
       }
 
-      // Respects manual previous-month length (29 or 30 days) when shifting backward across month boundaries
       function getEffectiveHijri(now) {
         const isPostMaghrib = (now.getHours() * 60 + now.getMinutes()) >= parseMinutes(state.timings.Maghrib);
         const shift = Number(state.hijriOffset || 0) + (isPostMaghrib ? 1 : 0);
@@ -1109,10 +1325,9 @@
           return { ...computeTabularHijriAt(shiftedDate), isPostMaghrib };
         }
 
-        // Negative shift with explicit previous Hijri month length (29 or 30 days)
         let curMonth = base.monthNumber;
         let curYear = base.year;
-        let curDay = base.day + shift; // shift is negative
+        let curDay = base.day + shift;
 
         while (curDay < 1) {
           curMonth -= 1;
@@ -1156,7 +1371,7 @@
       function renderMoonSVG(phase, illumination) {
         moonSeq += 1;
         const clipId = `moonClip_${moonSeq}`;
-        const r = 18, cx = 22, cy = 22;
+        const r = 19, cx = 23, cy = 23;
         let litPath = "";
         if (illumination > 0.015) {
           const isWaxing = phase <= 0.5;
@@ -1166,7 +1381,7 @@
           const innerSweep = k > 0 ? (isWaxing ? 0 : 1) : (isWaxing ? 1 : 0);
           litPath = `<path d="M ${cx} ${cy - r} A ${r} ${r} 0 0 ${outerSweep} ${cx} ${cy + r} A ${rx.toFixed(2)} ${r} 0 0 ${innerSweep} ${cx} ${cy - r} Z" fill="#dde3ea" />`;
         }
-        return `<svg width="36" height="36" viewBox="0 0 44 44"><defs><clipPath id="${clipId}"><circle cx="${cx}" cy="${cy}" r="${r}" /></clipPath></defs><circle cx="${cx}" cy="${cy}" r="${r}" fill="#5a5d62" /><g clip-path="url(#${clipId})">${litPath}</g><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#424549" stroke-width="2.5" /></svg>`;
+        return `<svg width="42" height="42" viewBox="0 0 46 46"><defs><clipPath id="${clipId}"><circle cx="${cx}" cy="${cy}" r="${r}" /></clipPath></defs><circle cx="${cx}" cy="${cy}" r="${r}" fill="#5a5d62" /><g clip-path="url(#${clipId})">${litPath}</g><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#424549" stroke-width="2.5" /></svg>`;
       }
 
       function renderSky(now) {
@@ -1260,7 +1475,13 @@
         analogDialView.innerHTML = `<svg viewBox="0 0 ${vbW} ${vbH}" preserveAspectRatio="xMidYMid meet"><circle cx="${cx}" cy="${cy}" r="${dialR}" fill="rgba(9,15,28,0.68)" stroke="rgba(255,255,255,0.38)" stroke-width="1.7" />${hourTicks}${prayerNodes}<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 30}" stroke="#ffffff" stroke-width="3" stroke-linecap="round" transform="rotate(${(hr * 30).toFixed(2)} ${cx} ${cy})" /><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 44}" stroke="#7dd3fc" stroke-width="2.1" stroke-linecap="round" transform="rotate(${(min * 6).toFixed(2)} ${cx} ${cy})" /><line x1="${cx}" y1="${cy + 8}" x2="${cx}" y2="${cy - 49}" stroke="#fbbf24" stroke-width="1.15" stroke-linecap="round" transform="rotate(${(sec * 6).toFixed(2)} ${cx} ${cy})" /><circle cx="${cx}" cy="${cy}" r="3.3" fill="#fbbf24" /></svg>`;
       }
 
-      // Quran 30-day helpers
+      function getDaySurahsArabic(dayNum) {
+        const list = (state.quranPlan[dayNum] || [])
+          .map((s) => formatSurahArabic(s))
+          .filter((s) => s && s !== "سورة الفاتحة");
+        return list;
+      }
+
       function initQuranDaySelect() {
         quranDaySelect.innerHTML = Array.from({ length: 30 }, (_, idx) => {
           const d = idx + 1;
@@ -1270,26 +1491,36 @@
 
       function renderQuranPlanUI(hijriDay) {
         const activeDay = Math.min(30, Math.max(1, Number(hijriDay || 1)));
-        const todaySurahs = state.quranPlan[activeDay] || [];
-        todayQuranHeading.textContent = `Current Hijri Day ${activeDay} Reading (${todaySurahs.length} Surahs)`;
-        todayQuranSurahs.textContent = todaySurahs.length ? todaySurahs.join(" • ") : "No Surahs set for this day";
+        const todaySurahsAr = getDaySurahsArabic(activeDay);
+
+        clockReadingDayLabel.textContent = `Day ${activeDay} Reading`;
+        clockTodaySurahsText.textContent = todaySurahsAr.length
+          ? todaySurahsAr.join(" • ")
+          : "No extra Surahs set";
+
+        todayQuranHeading.textContent = `Current Hijri Day ${activeDay} (+ سورة الفاتحة daily)`;
+        todayQuranSurahs.textContent = todaySurahsAr.length
+          ? `سورة الفاتحة + ${todaySurahsAr.join(" • ")}`
+          : "سورة الفاتحة only";
 
         quranDaySelect.value = String(selectedQuranDay);
-        const selSurahs = state.quranPlan[selectedQuranDay] || [];
-        quranSurahsInput.value = selSurahs.join(", ");
+        const selList = (state.quranPlan[selectedQuranDay] || [])
+          .filter((s) => formatSurahArabic(s) !== "سورة الفاتحة");
+        quranSurahsInput.value = selList.map((s) => formatSurahFull(s)).join(", ");
 
         quranDaysList.innerHTML = Array.from({ length: 30 }, (_, idx) => {
           const d = idx + 1;
-          const list = state.quranPlan[d] || [];
+          const arList = getDaySurahsArabic(d);
           const isSel = d === selectedQuranDay;
           const isToday = d === activeDay;
+          const summary = arList.length ? `سورة الفاتحة + ${arList.join("، ")}` : "سورة الفاتحة";
           return `
             <div class="quran-day-item ${isSel ? "selected" : ""} ${isToday ? "is-today" : ""}" data-day="${d}">
               <div class="quran-day-left">
                 <span class="quran-day-num">Day ${d}${isToday ? " (Today)" : ""}</span>
-                <span class="quran-day-surahs">${list.length ? list.join(", ") : "—"}</span>
+                <span class="quran-day-surahs">${summary}</span>
               </div>
-              <span class="quran-day-count">${list.length}</span>
+              <span class="quran-day-count">${arList.length + 1}</span>
             </div>
           `;
         }).join("");
@@ -1301,6 +1532,83 @@
             renderQuranPlanUI(activeDay);
           });
         });
+      }
+
+      function buildPlainTextPlan() {
+        const lines = [
+          "30-DAY MONTHLY QURAN READING PLAN",
+          "Daily Common Surah (Every Day): سورة الفاتحة (Al-Fatihah)",
+          "======================================================",
+          ""
+        ];
+        for (let d = 1; d <= 30; d++) {
+          const rawList = (state.quranPlan[d] || []).filter((s) => formatSurahArabic(s) !== "سورة الفاتحة");
+          const formatted = rawList.map((s) => formatSurahFull(s));
+          lines.push(`Day ${d}:`);
+          lines.push(`  Common: سورة الفاتحة (Al-Fatihah)`);
+          lines.push(`  Portion (${formatted.length + 1} Surahs total): ${formatted.length ? formatted.join(", ") : "(None added)"}`);
+          lines.push("");
+        }
+        return lines.join("\n");
+      }
+
+      function downloadTextFile() {
+        const text = buildPlainTextPlan();
+        const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "30-day-quran-reading-plan.txt";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        quranSaveStatus.textContent = "Downloaded 30-day-quran-reading-plan.txt";
+      }
+
+      function downloadPdfFile() {
+        const jsPDFCtor = window.jspdf && window.jspdf.jsPDF;
+        if (!jsPDFCtor) {
+          downloadTextFile();
+          quranSaveStatus.textContent = "PDF library offline — downloaded .TXT instead";
+          return;
+        }
+        const doc = new jsPDFCtor({ unit: "pt", format: "a4" });
+        const marginX = 42;
+        let y = 48;
+        doc.setFontSize(15);
+        doc.text("30-Day Monthly Quran Reading Plan", marginX, y);
+        y += 18;
+        doc.setFontSize(10);
+        doc.text("Daily Common Surah (Every Day): Surah Al-Fatihah (1)", marginX, y);
+        y += 22;
+
+        for (let d = 1; d <= 30; d++) {
+          const rawList = (state.quranPlan[d] || []).filter((s) => formatSurahArabic(s) !== "سورة الفاتحة");
+          const labels = rawList.map((s) => {
+            const clean = s.trim();
+            const norm = clean.toLowerCase().replace(/^surah\s+/i, "");
+            const match = ALL_114_SURAHS.find(
+              (item) =>
+                item.ar === clean ||
+                item.en.toLowerCase() === norm ||
+                item.en.toLowerCase().replace(/[^a-z]/g, "") === norm.replace(/[^a-z]/g, "") ||
+                String(item.num) === norm
+            );
+            return match ? `${match.en} (#${match.num})` : clean;
+          });
+          const rowText = `Day ${String(d).padStart(2, "0")}: [Al-Fatihah] + ${labels.length ? labels.join(", ") : "-"}`;
+          const wrapped = doc.splitTextToSize(rowText, 510);
+          if (y + wrapped.length * 13 > 790) {
+            doc.addPage();
+            y = 48;
+          }
+          doc.text(wrapped, marginX, y);
+          y += wrapped.length * 13 + 4;
+        }
+
+        doc.save("30-day-quran-reading-plan.pdf");
+        quranSaveStatus.textContent = "Downloaded 30-day-quran-reading-plan.pdf";
       }
 
       function startTone() {
@@ -1469,8 +1777,6 @@
         }
       }
 
-      let lastRenderedHijriDay = -1;
-
       function tick() {
         const now = new Date();
         const h24 = now.getHours();
@@ -1566,12 +1872,12 @@
         const surahs = raw
           .split(/[,\n]+/)
           .map((s) => s.trim())
-          .filter(Boolean);
+          .filter((s) => s && formatSurahArabic(s) !== "سورة الفاتحة");
         state.quranPlan[selectedQuranDay] = surahs;
         saveState();
         const hijri = getEffectiveHijri(new Date());
         renderQuranPlanUI(hijri.day);
-        quranSaveStatus.textContent = `Saved Day ${selectedQuranDay} (${surahs.length} Surahs)`;
+        quranSaveStatus.textContent = `Saved Day ${selectedQuranDay} (+ سورة الفاتحة daily)`;
       });
 
       resetQuranPlanBtn.addEventListener("click", () => {
@@ -1581,6 +1887,9 @@
         renderQuranPlanUI(hijri.day);
         quranSaveStatus.textContent = "Reset to default 30-day plan";
       });
+
+      downloadTxtBtn.addEventListener("click", downloadTextFile);
+      downloadPdfBtn.addEventListener("click", downloadPdfFile);
 
       // Unlock browser audio on first tap anywhere
       document.addEventListener("pointerdown", () => {
