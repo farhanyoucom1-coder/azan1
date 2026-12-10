@@ -48,8 +48,12 @@
       max-width: 460px;
     }
 
+    .page-view.hidden {
+      display: none !important;
+    }
+
     .clock-bezel {
-      width: min(96vw, calc(86dvh * (240 / 296)), 430px);
+      width: min(96vw, calc(84dvh * (240 / 296)), 430px);
       aspect-ratio: 240 / 296;
       border-radius: 22px;
       padding: 5px;
@@ -61,7 +65,7 @@
     }
 
     .clock-bezel.dial-expanded {
-      width: min(98vw, calc(89dvh * (240 / 296)), 460px);
+      width: min(98vw, calc(87dvh * (240 / 296)), 460px);
     }
 
     .clock-screen {
@@ -426,7 +430,14 @@
       color: #ecfdf5;
     }
 
-    .settings-panel {
+    .btn-accent {
+      background: #0369a1;
+      border-color: #38bdf8;
+      color: #f0f9ff;
+    }
+
+    .settings-panel,
+    .quran-page {
       width: 100%;
       background: #0f172a;
       border: 1px solid #1e293b;
@@ -437,7 +448,8 @@
       gap: 10px;
     }
 
-    .settings-panel.open {
+    .settings-panel.open,
+    .quran-page.open {
       display: flex;
     }
 
@@ -472,13 +484,20 @@
     }
 
     .form-field input,
-    .form-field select {
+    .form-field select,
+    .form-field textarea {
       background: #1e293b;
       border: 1px solid #334155;
       color: #f8fafc;
       border-radius: 7px;
       padding: 6px 8px;
       font-size: 13px;
+      font-family: inherit;
+    }
+
+    .form-field textarea {
+      min-height: 64px;
+      resize: vertical;
     }
 
     .prayer-edit-grid {
@@ -491,162 +510,297 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
+      align-items: center;
     }
 
     .hint-text {
       font-size: 11px;
       color: #94a3b8;
     }
+
+    .today-quran-box {
+      background: rgba(14, 28, 52, 0.85);
+      border: 1px solid #38bdf8;
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .today-quran-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #7dd3fc;
+    }
+
+    .today-quran-surahs {
+      font-size: 13px;
+      font-weight: 600;
+      color: #fef08a;
+      line-height: 1.35;
+    }
+
+    .quran-days-list {
+      max-height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-right: 2px;
+    }
+
+    .quran-day-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 6px 8px;
+      cursor: pointer;
+    }
+
+    .quran-day-item.selected {
+      border-color: #38bdf8;
+      background: #172554;
+    }
+
+    .quran-day-item.is-today {
+      border-color: #fbbf24;
+    }
+
+    .quran-day-left {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .quran-day-num {
+      font-size: 11px;
+      font-weight: 800;
+      color: #7dd3fc;
+    }
+
+    .quran-day-surahs {
+      font-size: 12px;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .quran-day-count {
+      font-size: 10px;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.7);
+      padding: 2px 6px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <div class="clock-bezel" id="clockBezel">
-      <div class="clock-screen" id="clockScreen">
-        <canvas id="skyCanvas"></canvas>
+    <!-- PAGE 1: CLOCK & SETTINGS -->
+    <div class="page-view" id="clockPage">
+      <div class="clock-bezel" id="clockBezel">
+        <div class="clock-screen" id="clockScreen">
+          <canvas id="skyCanvas"></canvas>
 
-        <div class="top-bar screen-layer">
-          <div class="status-group">
-            <span class="status-dot" id="apiStatusDot"></span>
-            <span id="apiStatusText">Syncing...</span>
-          </div>
-          <div class="status-group">
-            <span class="badge-pill" id="dayPhaseBadge">Day</span>
-            <span class="badge-pill" id="hijriOffsetBadge">Hijri +0d</span>
-          </div>
-        </div>
-
-        <div class="time-block screen-layer">
-          <div class="digital-clock">
-            <span class="clock-hm" id="clockHM">12:00</span>
-            <div class="clock-sec-wrap">
-              <span class="clock-sec" id="clockSec">00</span>
-              <span class="clock-ampm" id="clockAmPm">PM</span>
+          <div class="top-bar screen-layer">
+            <div class="status-group">
+              <span class="status-dot" id="apiStatusDot"></span>
+              <span id="apiStatusText">Syncing...</span>
+            </div>
+            <div class="status-group">
+              <span class="badge-pill" id="dayPhaseBadge">Day</span>
+              <span class="badge-pill" id="hijriOffsetBadge">Hijri +0d</span>
             </div>
           </div>
-          <div class="date-city-row">
-            <span id="gregorianDate">Wed, 9 Dec 2026</span>
-            <span>•</span>
-            <span class="city-tag" id="cityTag">Locating...</span>
-          </div>
-        </div>
 
-        <div class="hijri-moon-card screen-layer">
-          <div class="hijri-info">
-            <div class="hijri-date-text" id="hijriDateText">29 Jumada II 1448 AH</div>
-            <div class="hijri-sub-row">
-              <span id="hijriWeekday">Al-Arbi'a</span>
-              <span class="sunset-tag" id="sunsetDayNote">• Rolls over at Maghrib</span>
+          <div class="time-block screen-layer">
+            <div class="digital-clock">
+              <span class="clock-hm" id="clockHM">12:00</span>
+              <div class="clock-sec-wrap">
+                <span class="clock-sec" id="clockSec">00</span>
+                <span class="clock-ampm" id="clockAmPm">PM</span>
+              </div>
+            </div>
+            <div class="date-city-row">
+              <span id="gregorianDate">Thu, 10 Dec 2026</span>
+              <span>•</span>
+              <span class="city-tag" id="cityTag">Locating...</span>
             </div>
           </div>
-          <div class="moon-widget">
-            <div class="moon-meta">
-              <div class="moon-illum" id="moonIllumText">0.4%</div>
-              <div class="moon-phase-name" id="moonPhaseName">New Moon</div>
+
+          <div class="hijri-moon-card screen-layer">
+            <div class="hijri-info">
+              <div class="hijri-date-text" id="hijriDateText">29 Jumada II 1448 AH</div>
+              <div class="hijri-sub-row">
+                <span id="hijriWeekday">Al-Khamis</span>
+                <span class="sunset-tag" id="sunsetDayNote">• Rolls over at Maghrib</span>
+              </div>
             </div>
-            <div id="moonSvgContainer"></div>
+            <div class="moon-widget">
+              <div class="moon-meta">
+                <div class="moon-illum" id="moonIllumText">0.4%</div>
+                <div class="moon-phase-name" id="moonPhaseName">New Moon</div>
+              </div>
+              <div id="moonSvgContainer"></div>
+            </div>
+          </div>
+
+          <div class="prayer-area screen-layer" id="prayerArea">
+            <div class="prayer-list" id="prayerListView"></div>
+            <div class="analog-wrap hidden" id="analogDialView"></div>
+          </div>
+
+          <div class="bottom-banner screen-layer" id="bottomBanner">
+            <span class="banner-text" id="bannerText">Next: Dhuhr in 00:00:00</span>
+            <button class="stop-alert-btn hidden" id="bannerStopBtn" type="button">Stop Alert</button>
           </div>
         </div>
+      </div>
 
-        <div class="prayer-area screen-layer" id="prayerArea">
-          <div class="prayer-list" id="prayerListView"></div>
-          <div class="analog-wrap hidden" id="analogDialView"></div>
+      <div class="quick-bar" style="margin-top: 8px;">
+        <button class="btn" id="toggleFaceBtn" type="button">📋 List / Dial</button>
+        <button class="btn" id="testAzanBtn" type="button">🔊 Test Azan</button>
+        <button class="btn btn-active" id="wakeLockBtn" type="button">🔆 Wake Lock</button>
+        <button class="btn" id="fullscreenBtn" type="button">⛶ Fullscreen</button>
+        <button class="btn" id="toggleSettingsBtn" type="button">⚙️ Settings</button>
+        <button class="btn btn-accent" id="openQuranPageBtn" type="button">📖 Quran Plan</button>
+      </div>
+
+      <div class="settings-panel" id="settingsPanel" style="margin-top: 8px;">
+        <div class="section-title">Location & Sync (Saved Automatically)</div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="inputCity">City</label>
+            <input id="inputCity" type="text" placeholder="e.g. Dublin" />
+          </div>
+          <div class="form-field">
+            <label for="inputCountry">Country</label>
+            <input id="inputCountry" type="text" placeholder="e.g. Ireland" />
+          </div>
+          <div class="form-field">
+            <label for="inputHijriOffset">Hijri Shift (Days)</label>
+            <select id="inputHijriOffset">
+              <option value="-2">-2 Days</option>
+              <option value="-1">-1 Day</option>
+              <option value="0">0 Days</option>
+              <option value="1">+1 Day</option>
+              <option value="2">+2 Days</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="inputPrevMonthDays">Prev Hijri Month Length</label>
+            <select id="inputPrevMonthDays">
+              <option value="auto">Auto (29/30)</option>
+              <option value="29">29 Days (Local)</option>
+              <option value="30">30 Days (Local)</option>
+            </select>
+          </div>
+          <div class="form-field full">
+            <label for="inputFaceMode">Clock Face</label>
+            <select id="inputFaceMode">
+              <option value="analog">Analog Dial (Urdu)</option>
+              <option value="list">5-Prayer List</option>
+            </select>
+          </div>
+        </div>
+        <div class="row-actions">
+          <button class="btn" id="syncNowBtn" type="button">🔄 Sync Now</button>
+          <button class="btn" id="autoDetectBtn" type="button">📍 Auto-Detect City</button>
         </div>
 
-        <div class="bottom-banner screen-layer" id="bottomBanner">
-          <span class="banner-text" id="bannerText">Next: Dhuhr in 00:00:00</span>
-          <button class="stop-alert-btn hidden" id="bannerStopBtn" type="button">Stop Alert</button>
+        <div class="section-title">Azan Audio File</div>
+        <div class="form-grid">
+          <div class="form-field full">
+            <label for="azanFileInput">Select MP3 / WAV / OGG Azan File</label>
+            <input id="azanFileInput" type="file" accept="audio/*" />
+          </div>
+          <div class="form-field">
+            <label for="inputVolume">Volume (<span id="volumeLabel">90%</span>)</label>
+            <input id="inputVolume" type="range" min="0" max="1" step="0.05" value="0.9" />
+          </div>
+          <div class="form-field">
+            <label for="inputAlertEnabled">Azan Alert</label>
+            <select id="inputAlertEnabled">
+              <option value="true">Enabled</option>
+              <option value="false">Muted</option>
+            </select>
+          </div>
+        </div>
+        <div class="row-actions">
+          <button class="btn" id="clearAudioBtn" type="button">🗑️ Use Built-in Chime</button>
+          <span class="hint-text" id="audioStatusText">Using built-in chime</span>
+        </div>
+
+        <div class="section-title">Manual Prayer Time Overrides</div>
+        <div class="prayer-edit-grid">
+          <div class="form-field">
+            <label for="timeFajr">Fajr</label>
+            <input id="timeFajr" type="time" />
+          </div>
+          <div class="form-field">
+            <label for="timeDhuhr">Dhuhr</label>
+            <input id="timeDhuhr" type="time" />
+          </div>
+          <div class="form-field">
+            <label for="timeAsr">Asr</label>
+            <input id="timeAsr" type="time" />
+          </div>
+          <div class="form-field">
+            <label for="timeMaghrib">Maghrib</label>
+            <input id="timeMaghrib" type="time" />
+          </div>
+          <div class="form-field">
+            <label for="timeIsha">Isha</label>
+            <input id="timeIsha" type="time" />
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="quick-bar">
-      <button class="btn" id="toggleFaceBtn" type="button">📋 List / Dial</button>
-      <button class="btn" id="testAzanBtn" type="button">🔊 Test Azan</button>
-      <button class="btn btn-active" id="wakeLockBtn" type="button">🔆 Wake Lock</button>
-      <button class="btn" id="fullscreenBtn" type="button">⛶ Fullscreen</button>
-      <button class="btn" id="toggleSettingsBtn" type="button">⚙️ Settings</button>
-    </div>
+    <!-- PAGE 2: 30-DAY QURAN READING PLAN -->
+    <div class="page-view hidden" id="quranPageView">
+      <div class="quran-page open">
+        <div class="row-actions" style="justify-content: space-between;">
+          <div class="section-title">30-Day Monthly Quran Plan</div>
+          <button class="btn" id="backToClockBtn" type="button">← Back to Clock</button>
+        </div>
 
-    <div class="settings-panel" id="settingsPanel">
-      <div class="section-title">Location & Sync (Saved Automatically)</div>
-      <div class="form-grid">
-        <div class="form-field">
-          <label for="inputCity">City</label>
-          <input id="inputCity" type="text" placeholder="e.g. Dublin" />
+        <div class="today-quran-box">
+          <div class="today-quran-title" id="todayQuranHeading">Day 1 Reading</div>
+          <div class="today-quran-surahs" id="todayQuranSurahs">Al-Fatihah, Al-Baqarah</div>
         </div>
-        <div class="form-field">
-          <label for="inputCountry">Country</label>
-          <input id="inputCountry" type="text" placeholder="e.g. Ireland" />
-        </div>
-        <div class="form-field">
-          <label for="inputHijriOffset">Hijri Offset</label>
-          <select id="inputHijriOffset">
-            <option value="-2">-2 Days</option>
-            <option value="-1">-1 Day</option>
-            <option value="0">0 Days</option>
-            <option value="1">+1 Day</option>
-            <option value="2">+2 Days</option>
-          </select>
-        </div>
-        <div class="form-field">
-          <label for="inputFaceMode">Clock Face</label>
-          <select id="inputFaceMode">
-            <option value="analog">Analog Dial (Urdu)</option>
-            <option value="list">5-Prayer List</option>
-          </select>
-        </div>
-      </div>
-      <div class="row-actions">
-        <button class="btn" id="syncNowBtn" type="button">🔄 Sync Now</button>
-        <button class="btn" id="autoDetectBtn" type="button">📍 Auto-Detect City</button>
-      </div>
 
-      <div class="section-title">Azan Audio File</div>
-      <div class="form-grid">
-        <div class="form-field full">
-          <label for="azanFileInput">Select MP3 / WAV / OGG Azan File</label>
-          <input id="azanFileInput" type="file" accept="audio/*" />
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="quranDaySelect">Select Day (1–30)</label>
+            <select id="quranDaySelect"></select>
+          </div>
+          <div class="form-field">
+            <label for="quranJumpToday">Quick Jump</label>
+            <button class="btn" id="jumpTodayBtn" type="button">Jump to Current Day</button>
+          </div>
+          <div class="form-field full">
+            <label for="quranSurahsInput">Surahs for This Day (comma or new-line separated)</label>
+            <textarea id="quranSurahsInput" placeholder="e.g. Al-Fatihah, Al-Anfal, At-Tawbah"></textarea>
+          </div>
         </div>
-        <div class="form-field">
-          <label for="inputVolume">Volume (<span id="volumeLabel">90%</span>)</label>
-          <input id="inputVolume" type="range" min="0" max="1" step="0.05" value="0.9" />
-        </div>
-        <div class="form-field">
-          <label for="inputAlertEnabled">Azan Alert</label>
-          <select id="inputAlertEnabled">
-            <option value="true">Enabled</option>
-            <option value="false">Muted</option>
-          </select>
-        </div>
-      </div>
-      <div class="row-actions">
-        <button class="btn" id="clearAudioBtn" type="button">🗑️ Use Built-in Chime</button>
-        <span class="hint-text" id="audioStatusText">Using built-in chime</span>
-      </div>
 
-      <div class="section-title">Manual Prayer Time Overrides</div>
-      <div class="prayer-edit-grid">
-        <div class="form-field">
-          <label for="timeFajr">Fajr</label>
-          <input id="timeFajr" type="time" />
+        <div class="row-actions">
+          <button class="btn btn-active" id="saveQuranDayBtn" type="button">💾 Save Day</button>
+          <button class="btn" id="resetQuranPlanBtn" type="button">↺ Reset 30-Day Plan</button>
+          <span class="hint-text" id="quranSaveStatus">Saved locally</span>
         </div>
-        <div class="form-field">
-          <label for="timeDhuhr">Dhuhr</label>
-          <input id="timeDhuhr" type="time" />
-        </div>
-        <div class="form-field">
-          <label for="timeAsr">Asr</label>
-          <input id="timeAsr" type="time" />
-        </div>
-        <div class="form-field">
-          <label for="timeMaghrib">Maghrib</label>
-          <input id="timeMaghrib" type="time" />
-        </div>
-        <div class="form-field">
-          <label for="timeIsha">Isha</label>
-          <input id="timeIsha" type="time" />
-        </div>
+
+        <div class="section-title">All 30 Days</div>
+        <div class="quran-days-list" id="quranDaysList"></div>
       </div>
     </div>
   </div>
@@ -655,7 +809,7 @@
 
   <script>
     (() => {
-      const STORAGE_KEY = "azan_clock_7_state_v2";
+      const STORAGE_KEY = "azan_clock_7_state_v3";
       const DB_NAME = "AzanClockAudioDB";
       const STORE_NAME = "audioFiles";
       const AUDIO_KEY = "customAzan";
@@ -678,12 +832,47 @@
         "Al-Khamis", "Al-Jumu'ah", "Al-Sabt"
       ];
 
+      // Default 30-day schedule covering all 114 Surahs across 30 days
+      const DEFAULT_QURAN_PLAN = {
+        1: ["Al-Fatihah", "Al-Baqarah"],
+        2: ["Al-Fatihah", "Aal-e-Imran"],
+        3: ["Al-Fatihah", "An-Nisa"],
+        4: ["Al-Fatihah", "Al-Ma'idah"],
+        5: ["Al-Fatihah", "Al-An'am"],
+        6: ["Al-Fatihah", "Al-A'raf"],
+        7: ["Al-Fatihah", "Al-Anfal", "At-Tawbah"],
+        8: ["Al-Fatihah", "Yunus", "Hud"],
+        9: ["Al-Fatihah", "Yusuf", "Ar-Ra'd", "Ibrahim"],
+        10: ["Al-Fatihah", "Al-Hijr", "An-Nahl"],
+        11: ["Al-Fatihah", "Al-Isra", "Al-Kahf"],
+        12: ["Al-Fatihah", "Maryam", "Ta-Ha"],
+        13: ["Al-Fatihah", "Al-Anbiya", "Al-Hajj"],
+        14: ["Al-Fatihah", "Al-Mu'minun", "An-Nur", "Al-Furqan"],
+        15: ["Al-Fatihah", "Ash-Shu'ara", "An-Naml", "Al-Qasas"],
+        16: ["Al-Fatihah", "Al-Ankabut", "Ar-Rum", "Luqman", "As-Sajdah"],
+        17: ["Al-Fatihah", "Al-Ahzab", "Saba", "Fatir", "Ya-Sin"],
+        18: ["Al-Fatihah", "As-Saffat", "Sad", "Az-Zumar"],
+        19: ["Al-Fatihah", "Ghafir", "Fussilat", "Ash-Shura"],
+        20: ["Al-Fatihah", "Az-Zukhruf", "Ad-Dukhan", "Al-Jathiyah", "Al-Ahqaf"],
+        21: ["Al-Fatihah", "Muhammad", "Al-Fath", "Al-Hujurat", "Qaf", "Adh-Dhariyat"],
+        22: ["Al-Fatihah", "At-Tur", "An-Najm", "Al-Qamar", "Ar-Rahman", "Al-Waqi'ah", "Al-Hadid"],
+        23: ["Al-Fatihah", "Al-Mujadila", "Al-Hashr", "Al-Mumtahanah", "As-Saff", "Al-Jumu'ah", "Al-Munafiqun"],
+        24: ["Al-Fatihah", "At-Taghabun", "At-Talaq", "At-Tahrim", "Al-Mulk", "Al-Qalam", "Al-Haqqah"],
+        25: ["Al-Fatihah", "Al-Ma'arij", "Nuh", "Al-Jinn", "Al-Muzzammil", "Al-Muddaththir", "Al-Qiyamah", "Al-Insan", "Al-Mursalat"],
+        26: ["Al-Fatihah", "An-Naba", "An-Nazi'at", "Abasa", "At-Takwir", "Al-Infitar", "Al-Mutaffifin", "Al-Inshiqaq", "Al-Buru", "At-Tariq"],
+        27: ["Al-Fatihah", "Al-A'la", "Al-Ghashiyah", "Al-Fajr", "Al-Balad", "Ash-Shams", "Al-Layl", "Ad-Duha", "Ash-Sharh", "At-Tin", "Al-Alaq", "Al-Qadr"],
+        28: ["Al-Fatihah", "Al-Bayyinah", "Az-Zalzalah", "Al-Adiyat", "Al-Qari'ah", "At-Takathur", "Al-Asr", "Al-Humazah", "Al-Fil", "Quraysh", "Al-Ma'un"],
+        29: ["Al-Fatihah", "Al-Kawthar", "Al-Kafirun", "An-Nasr", "Al-Masad", "Al-Ikhlas", "Al-Falaq", "An-Nas"],
+        30: ["Al-Fatihah", "Al-Baqarah (Review)", "Al-Ikhlas", "Al-Falaq", "An-Nas"]
+      };
+
       const DEFAULT_STATE = {
         city: "",
         country: "",
         locationLocked: false,
         manualTimesLocked: false,
         hijriOffset: 0,
+        prevMonthDays: "auto",
         faceMode: "analog",
         alertEnabled: true,
         volume: 0.9,
@@ -695,7 +884,8 @@
           Maghrib: "16:08",
           Isha: "17:55"
         },
-        apiHijri: null
+        apiHijri: null,
+        quranPlan: structuredClone(DEFAULT_QURAN_PLAN)
       };
 
       let state = loadState();
@@ -706,6 +896,13 @@
       let oscCtx = null;
       let chimeTimer = null;
       let customAudioUrl = null;
+      let selectedQuranDay = 1;
+
+      // DOM elements
+      const clockPage = document.getElementById("clockPage");
+      const quranPageView = document.getElementById("quranPageView");
+      const openQuranPageBtn = document.getElementById("openQuranPageBtn");
+      const backToClockBtn = document.getElementById("backToClockBtn");
 
       const skyCanvas = document.getElementById("skyCanvas");
       const skyCtx = skyCanvas.getContext("2d");
@@ -743,6 +940,7 @@
       const inputCity = document.getElementById("inputCity");
       const inputCountry = document.getElementById("inputCountry");
       const inputHijriOffset = document.getElementById("inputHijriOffset");
+      const inputPrevMonthDays = document.getElementById("inputPrevMonthDays");
       const inputFaceMode = document.getElementById("inputFaceMode");
       const syncNowBtn = document.getElementById("syncNowBtn");
       const autoDetectBtn = document.getElementById("autoDetectBtn");
@@ -762,15 +960,34 @@
         Isha: document.getElementById("timeIsha")
       };
 
+      const todayQuranHeading = document.getElementById("todayQuranHeading");
+      const todayQuranSurahs = document.getElementById("todayQuranSurahs");
+      const quranDaySelect = document.getElementById("quranDaySelect");
+      const jumpTodayBtn = document.getElementById("jumpTodayBtn");
+      const quranSurahsInput = document.getElementById("quranSurahsInput");
+      const saveQuranDayBtn = document.getElementById("saveQuranDayBtn");
+      const resetQuranPlanBtn = document.getElementById("resetQuranPlanBtn");
+      const quranSaveStatus = document.getElementById("quranSaveStatus");
+      const quranDaysList = document.getElementById("quranDaysList");
+
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return structuredClone(DEFAULT_STATE);
           const p = JSON.parse(raw);
+          const mergedPlan = structuredClone(DEFAULT_QURAN_PLAN);
+          if (p.quranPlan && typeof p.quranPlan === "object") {
+            for (let d = 1; d <= 30; d++) {
+              if (Array.isArray(p.quranPlan[d])) {
+                mergedPlan[d] = p.quranPlan[d];
+              }
+            }
+          }
           return {
             ...structuredClone(DEFAULT_STATE),
             ...p,
-            timings: { ...DEFAULT_STATE.timings, ...(p.timings || {}) }
+            timings: { ...DEFAULT_STATE.timings, ...(p.timings || {}) },
+            quranPlan: mergedPlan
           };
         } catch {
           return structuredClone(DEFAULT_STATE);
@@ -786,9 +1003,7 @@
       function openAudioDB() {
         return new Promise((resolve, reject) => {
           const req = indexedDB.open(DB_NAME, 1);
-          req.onupgradeneeded = () => {
-            req.result.createObjectStore(STORE_NAME);
-          };
+          req.onupgradeneeded = () => req.result.createObjectStore(STORE_NAME);
           req.onsuccess = () => resolve(req.result);
           req.onerror = () => reject(req.error);
         });
@@ -854,9 +1069,8 @@
         return Math.floor(365.25 * (year + 4716)) + Math.floor(30.6001 * (month + 1)) + day + B - 1524.5;
       }
 
-      function computeTabularHijri(dateObj, extraShift = 0) {
-        const shifted = new Date(dateObj.getTime() + extraShift * 86400000);
-        const jd = Math.floor(gregorianToJulianDay(shifted.getFullYear(), shifted.getMonth() + 1, shifted.getDate()) + 0.5);
+      function computeTabularHijriAt(dateObj) {
+        const jd = Math.floor(gregorianToJulianDay(dateObj.getFullYear(), dateObj.getMonth() + 1, dateObj.getDate()) + 0.5);
         const l = jd - 1948440 + 10632;
         const n = Math.floor((l - 1) / 10631);
         const l2 = l - 10631 * n + 354;
@@ -872,17 +1086,52 @@
           monthNumber: month,
           monthEn: HIJRI_MONTHS[(month - 1 + 12) % 12],
           year,
-          weekdayEn: ISLAMIC_WEEKDAYS[shifted.getDay()]
+          weekdayEn: ISLAMIC_WEEKDAYS[dateObj.getDay()]
         };
       }
 
+      // Respects manual previous-month length (29 or 30 days) when shifting backward across month boundaries
       function getEffectiveHijri(now) {
         const isPostMaghrib = (now.getHours() * 60 + now.getMinutes()) >= parseMinutes(state.timings.Maghrib);
-        const totalOffset = Number(state.hijriOffset || 0) + (isPostMaghrib ? 1 : 0);
-        if (state.apiHijri && state.apiHijri.gregorianKey === formatDateKey(now) && totalOffset === 0) {
+        const shift = Number(state.hijriOffset || 0) + (isPostMaghrib ? 1 : 0);
+
+        if (state.apiHijri && state.apiHijri.gregorianKey === formatDateKey(now) && shift === 0) {
           return { ...state.apiHijri, isPostMaghrib };
         }
-        return { ...computeTabularHijri(now, totalOffset), isPostMaghrib };
+
+        const base = computeTabularHijriAt(now);
+        const prevMonthLenOverride = (state.prevMonthDays === "29" || state.prevMonthDays === "30")
+          ? Number(state.prevMonthDays)
+          : null;
+
+        if (!prevMonthLenOverride || shift >= 0) {
+          const shiftedDate = new Date(now.getTime() + shift * 86400000);
+          return { ...computeTabularHijriAt(shiftedDate), isPostMaghrib };
+        }
+
+        // Negative shift with explicit previous Hijri month length (29 or 30 days)
+        let curMonth = base.monthNumber;
+        let curYear = base.year;
+        let curDay = base.day + shift; // shift is negative
+
+        while (curDay < 1) {
+          curMonth -= 1;
+          if (curMonth < 1) {
+            curMonth = 12;
+            curYear -= 1;
+          }
+          curDay += prevMonthLenOverride;
+        }
+
+        const shiftedDate = new Date(now.getTime() + shift * 86400000);
+        return {
+          day: curDay,
+          monthNumber: curMonth,
+          monthEn: HIJRI_MONTHS[(curMonth - 1 + 12) % 12],
+          year: curYear,
+          weekdayEn: ISLAMIC_WEEKDAYS[shiftedDate.getDay()],
+          isPostMaghrib
+        };
       }
 
       function calculateMoonData(dateObj) {
@@ -1011,6 +1260,49 @@
         analogDialView.innerHTML = `<svg viewBox="0 0 ${vbW} ${vbH}" preserveAspectRatio="xMidYMid meet"><circle cx="${cx}" cy="${cy}" r="${dialR}" fill="rgba(9,15,28,0.68)" stroke="rgba(255,255,255,0.38)" stroke-width="1.7" />${hourTicks}${prayerNodes}<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 30}" stroke="#ffffff" stroke-width="3" stroke-linecap="round" transform="rotate(${(hr * 30).toFixed(2)} ${cx} ${cy})" /><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 44}" stroke="#7dd3fc" stroke-width="2.1" stroke-linecap="round" transform="rotate(${(min * 6).toFixed(2)} ${cx} ${cy})" /><line x1="${cx}" y1="${cy + 8}" x2="${cx}" y2="${cy - 49}" stroke="#fbbf24" stroke-width="1.15" stroke-linecap="round" transform="rotate(${(sec * 6).toFixed(2)} ${cx} ${cy})" /><circle cx="${cx}" cy="${cy}" r="3.3" fill="#fbbf24" /></svg>`;
       }
 
+      // Quran 30-day helpers
+      function initQuranDaySelect() {
+        quranDaySelect.innerHTML = Array.from({ length: 30 }, (_, idx) => {
+          const d = idx + 1;
+          return `<option value="${d}">Day ${d}</option>`;
+        }).join("");
+      }
+
+      function renderQuranPlanUI(hijriDay) {
+        const activeDay = Math.min(30, Math.max(1, Number(hijriDay || 1)));
+        const todaySurahs = state.quranPlan[activeDay] || [];
+        todayQuranHeading.textContent = `Current Hijri Day ${activeDay} Reading (${todaySurahs.length} Surahs)`;
+        todayQuranSurahs.textContent = todaySurahs.length ? todaySurahs.join(" • ") : "No Surahs set for this day";
+
+        quranDaySelect.value = String(selectedQuranDay);
+        const selSurahs = state.quranPlan[selectedQuranDay] || [];
+        quranSurahsInput.value = selSurahs.join(", ");
+
+        quranDaysList.innerHTML = Array.from({ length: 30 }, (_, idx) => {
+          const d = idx + 1;
+          const list = state.quranPlan[d] || [];
+          const isSel = d === selectedQuranDay;
+          const isToday = d === activeDay;
+          return `
+            <div class="quran-day-item ${isSel ? "selected" : ""} ${isToday ? "is-today" : ""}" data-day="${d}">
+              <div class="quran-day-left">
+                <span class="quran-day-num">Day ${d}${isToday ? " (Today)" : ""}</span>
+                <span class="quran-day-surahs">${list.length ? list.join(", ") : "—"}</span>
+              </div>
+              <span class="quran-day-count">${list.length}</span>
+            </div>
+          `;
+        }).join("");
+
+        quranDaysList.querySelectorAll(".quran-day-item").forEach((el) => {
+          el.addEventListener("click", () => {
+            selectedQuranDay = Number(el.dataset.day);
+            quranSaveStatus.textContent = `Editing Day ${selectedQuranDay}`;
+            renderQuranPlanUI(activeDay);
+          });
+        });
+      }
+
       function startTone() {
         stopTone();
         const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -1108,6 +1400,7 @@
         inputCity.value = state.city;
         inputCountry.value = state.country;
         inputHijriOffset.value = String(state.hijriOffset);
+        inputPrevMonthDays.value = String(state.prevMonthDays || "auto");
         inputFaceMode.value = state.faceMode;
         inputVolume.value = String(state.volume);
         volumeLabel.textContent = `${Math.round(Number(state.volume) * 100)}%`;
@@ -1176,6 +1469,8 @@
         }
       }
 
+      let lastRenderedHijriDay = -1;
+
       function tick() {
         const now = new Date();
         const h24 = now.getHours();
@@ -1196,6 +1491,11 @@
         hijriWeekday.textContent = hijri.weekdayEn;
         sunsetDayNote.textContent = hijri.isPostMaghrib ? "• New Islamic Day" : "• Rolls over at Maghrib";
         hijriOffsetBadge.textContent = `Hijri ${state.hijriOffset >= 0 ? "+" : ""}${state.hijriOffset}d`;
+
+        if (hijri.day !== lastRenderedHijriDay) {
+          lastRenderedHijriDay = hijri.day;
+          renderQuranPlanUI(hijri.day);
+        }
 
         const moon = calculateMoonData(now);
         moonIllumText.textContent = `${(moon.illumination * 100).toFixed(1)}%`;
@@ -1232,6 +1532,56 @@
         else renderPrayerList(nextInfo.name);
       }
 
+      // Page navigation
+      openQuranPageBtn.addEventListener("click", () => {
+        const hijri = getEffectiveHijri(new Date());
+        selectedQuranDay = Math.min(30, Math.max(1, Number(hijri.day || 1)));
+        renderQuranPlanUI(hijri.day);
+        clockPage.classList.add("hidden");
+        quranPageView.classList.remove("hidden");
+      });
+
+      backToClockBtn.addEventListener("click", () => {
+        quranPageView.classList.add("hidden");
+        clockPage.classList.remove("hidden");
+        tick();
+      });
+
+      quranDaySelect.addEventListener("change", () => {
+        selectedQuranDay = Number(quranDaySelect.value);
+        const hijri = getEffectiveHijri(new Date());
+        quranSaveStatus.textContent = `Editing Day ${selectedQuranDay}`;
+        renderQuranPlanUI(hijri.day);
+      });
+
+      jumpTodayBtn.addEventListener("click", () => {
+        const hijri = getEffectiveHijri(new Date());
+        selectedQuranDay = Math.min(30, Math.max(1, Number(hijri.day || 1)));
+        quranSaveStatus.textContent = `Jumped to Day ${selectedQuranDay}`;
+        renderQuranPlanUI(hijri.day);
+      });
+
+      saveQuranDayBtn.addEventListener("click", () => {
+        const raw = quranSurahsInput.value || "";
+        const surahs = raw
+          .split(/[,\n]+/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+        state.quranPlan[selectedQuranDay] = surahs;
+        saveState();
+        const hijri = getEffectiveHijri(new Date());
+        renderQuranPlanUI(hijri.day);
+        quranSaveStatus.textContent = `Saved Day ${selectedQuranDay} (${surahs.length} Surahs)`;
+      });
+
+      resetQuranPlanBtn.addEventListener("click", () => {
+        state.quranPlan = structuredClone(DEFAULT_QURAN_PLAN);
+        saveState();
+        const hijri = getEffectiveHijri(new Date());
+        renderQuranPlanUI(hijri.day);
+        quranSaveStatus.textContent = "Reset to default 30-day plan";
+      });
+
       // Unlock browser audio on first tap anywhere
       document.addEventListener("pointerdown", () => {
         if (!oscCtx) {
@@ -1250,11 +1600,8 @@
       });
 
       testAzanBtn.addEventListener("click", () => {
-        if (activeAlertPrayer) {
-          stopAlert();
-        } else {
-          triggerAlert("Test");
-        }
+        if (activeAlertPrayer) stopAlert();
+        else triggerAlert("Test");
       });
 
       wakeLockBtn.addEventListener("click", async () => {
@@ -1297,6 +1644,12 @@
 
       inputHijriOffset.addEventListener("change", () => {
         state.hijriOffset = Number(inputHijriOffset.value);
+        saveState();
+        tick();
+      });
+
+      inputPrevMonthDays.addEventListener("change", () => {
+        state.prevMonthDays = inputPrevMonthDays.value;
         saveState();
         tick();
       });
@@ -1370,6 +1723,7 @@
         }
       });
 
+      initQuranDaySelect();
       syncSettingsInputs();
       restoreSavedAudio();
       tick();
