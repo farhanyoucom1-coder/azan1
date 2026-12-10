@@ -381,3 +381,1003 @@
     .banner-text {
       white-space: nowrap;
       overflow: hidden;
+      text-overflow: ellipsis;
+      color: #f1f5f9;
+    }
+
+    .stop-alert-btn {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      padding: 3px 8px;
+      font-size: 0.92em;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .stop-alert-btn.hidden {
+      display: none;
+    }
+
+    .quick-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-active {
+      background: #065f46;
+      border-color: #34d399;
+      color: #ecfdf5;
+    }
+
+    .settings-panel {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .settings-panel.open {
+      display: flex;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #7dd3fc;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .form-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-field label {
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .form-field input,
+    .form-field select {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 13px;
+    }
+
+    .prayer-edit-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .hint-text {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="clock-bezel" id="clockBezel">
+      <div class="clock-screen" id="clockScreen">
+        <canvas id="skyCanvas"></canvas>
+
+        <div class="top-bar screen-layer">
+          <div class="status-group">
+            <span class="status-dot" id="apiStatusDot"></span>
+            <span id="apiStatusText">Syncing...</span>
+          </div>
+          <div class="status-group">
+            <span class="badge-pill" id="dayPhaseBadge">Day</span>
+            <span class="badge-pill" id="hijriOffsetBadge">Hijri +0d</span>
+          </div>
+        </div>
+
+        <div class="time-block screen-layer">
+          <div class="digital-clock">
+            <span class="clock-hm" id="clockHM">12:00</span>
+            <div class="clock-sec-wrap">
+              <span class="clock-sec" id="clockSec">00</span>
+              <span class="clock-ampm" id="clockAmPm">PM</span>
+            </div>
+          </div>
+          <div class="date-city-row">
+            <span id="gregorianDate">Wed, 9 Dec 2026</span>
+            <span>•</span>
+            <span class="city-tag" id="cityTag">Locating...</span>
+          </div>
+        </div>
+
+        <div class="hijri-moon-card screen-layer">
+          <div class="hijri-info">
+            <div class="hijri-date-text" id="hijriDateText">29 Jumada II 1448 AH</div>
+            <div class="hijri-sub-row">
+              <span id="hijriWeekday">Al-Arbi'a</span>
+              <span class="sunset-tag" id="sunsetDayNote">• Rolls over at Maghrib</span>
+            </div>
+          </div>
+          <div class="moon-widget">
+            <div class="moon-meta">
+              <div class="moon-illum" id="moonIllumText">0.4%</div>
+              <div class="moon-phase-name" id="moonPhaseName">New Moon</div>
+            </div>
+            <div id="moonSvgContainer"></div>
+          </div>
+        </div>
+
+        <div class="prayer-area screen-layer" id="prayerArea">
+          <div class="prayer-list" id="prayerListView"></div>
+          <div class="analog-wrap hidden" id="analogDialView"></div>
+        </div>
+
+        <div class="bottom-banner screen-layer" id="bottomBanner">
+          <span class="banner-text" id="bannerText">Next: Dhuhr in 00:00:00</span>
+          <button class="stop-alert-btn hidden" id="bannerStopBtn" type="button">Stop Alert</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="quick-bar">
+      <button class="btn" id="toggleFaceBtn" type="button">📋 List / Dial</button>
+      <button class="btn" id="testAzanBtn" type="button">🔊 Test Azan</button>
+      <button class="btn btn-active" id="wakeLockBtn" type="button">🔆 Wake Lock</button>
+      <button class="btn" id="fullscreenBtn" type="button">⛶ Fullscreen</button>
+      <button class="btn" id="toggleSettingsBtn" type="button">⚙️ Settings</button>
+    </div>
+
+    <div class="settings-panel" id="settingsPanel">
+      <div class="section-title">Location & Sync (Saved Automatically)</div>
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="inputCity">City</label>
+          <input id="inputCity" type="text" placeholder="e.g. Dublin" />
+        </div>
+        <div class="form-field">
+          <label for="inputCountry">Country</label>
+          <input id="inputCountry" type="text" placeholder="e.g. Ireland" />
+        </div>
+        <div class="form-field">
+          <label for="inputHijriOffset">Hijri Offset</label>
+          <select id="inputHijriOffset">
+            <option value="-2">-2 Days</option>
+            <option value="-1">-1 Day</option>
+            <option value="0">0 Days</option>
+            <option value="1">+1 Day</option>
+            <option value="2">+2 Days</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="inputFaceMode">Clock Face</label>
+          <select id="inputFaceMode">
+            <option value="analog">Analog Dial (Urdu)</option>
+            <option value="list">5-Prayer List</option>
+          </select>
+        </div>
+      </div>
+      <div class="row-actions">
+        <button class="btn" id="syncNowBtn" type="button">🔄 Sync Now</button>
+        <button class="btn" id="autoDetectBtn" type="button">📍 Auto-Detect City</button>
+      </div>
+
+      <div class="section-title">Azan Audio File</div>
+      <div class="form-grid">
+        <div class="form-field full">
+          <label for="azanFileInput">Select MP3 / WAV / OGG Azan File</label>
+          <input id="azanFileInput" type="file" accept="audio/*" />
+        </div>
+        <div class="form-field">
+          <label for="inputVolume">Volume (<span id="volumeLabel">90%</span>)</label>
+          <input id="inputVolume" type="range" min="0" max="1" step="0.05" value="0.9" />
+        </div>
+        <div class="form-field">
+          <label for="inputAlertEnabled">Azan Alert</label>
+          <select id="inputAlertEnabled">
+            <option value="true">Enabled</option>
+            <option value="false">Muted</option>
+          </select>
+        </div>
+      </div>
+      <div class="row-actions">
+        <button class="btn" id="clearAudioBtn" type="button">🗑️ Use Built-in Chime</button>
+        <span class="hint-text" id="audioStatusText">Using built-in chime</span>
+      </div>
+
+      <div class="section-title">Manual Prayer Time Overrides</div>
+      <div class="prayer-edit-grid">
+        <div class="form-field">
+          <label for="timeFajr">Fajr</label>
+          <input id="timeFajr" type="time" />
+        </div>
+        <div class="form-field">
+          <label for="timeDhuhr">Dhuhr</label>
+          <input id="timeDhuhr" type="time" />
+        </div>
+        <div class="form-field">
+          <label for="timeAsr">Asr</label>
+          <input id="timeAsr" type="time" />
+        </div>
+        <div class="form-field">
+          <label for="timeMaghrib">Maghrib</label>
+          <input id="timeMaghrib" type="time" />
+        </div>
+        <div class="form-field">
+          <label for="timeIsha">Isha</label>
+          <input id="timeIsha" type="time" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <audio id="azanAudioPlayer" preload="auto"></audio>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "azan_clock_7_state_v2";
+      const DB_NAME = "AzanClockAudioDB";
+      const STORE_NAME = "audioFiles";
+      const AUDIO_KEY = "customAzan";
+
+      const PRAYER_ORDER = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
+      const PRAYER_URDU = {
+        Fajr: "فجر",
+        Dhuhr: "ظہر",
+        Asr: "عصر",
+        Maghrib: "مغرب",
+        Isha: "عشاء"
+      };
+      const HIJRI_MONTHS = [
+        "Muharram", "Safar", "Rabi al-Awwal", "Rabi al-Thani",
+        "Jumada al-Ula", "Jumada al-Akhirah", "Rajab", "Sha'ban",
+        "Ramadan", "Shawwal", "Dhu al-Qi'dah", "Dhu al-Hijjah"
+      ];
+      const ISLAMIC_WEEKDAYS = [
+        "Al-Ahad", "Al-Ithnayn", "Al-Thulatha", "Al-Arbi'a",
+        "Al-Khamis", "Al-Jumu'ah", "Al-Sabt"
+      ];
+
+      const DEFAULT_STATE = {
+        city: "",
+        country: "",
+        locationLocked: false,
+        manualTimesLocked: false,
+        hijriOffset: 0,
+        faceMode: "analog",
+        alertEnabled: true,
+        volume: 0.9,
+        audioFileName: "",
+        timings: {
+          Fajr: "06:30",
+          Dhuhr: "12:25",
+          Asr: "14:05",
+          Maghrib: "16:08",
+          Isha: "17:55"
+        },
+        apiHijri: null
+      };
+
+      let state = loadState();
+      let wakeLockSentinel = null;
+      let autoWakeEnabled = true;
+      let activeAlertPrayer = null;
+      let lastTriggeredKey = "";
+      let oscCtx = null;
+      let chimeTimer = null;
+      let customAudioUrl = null;
+
+      const skyCanvas = document.getElementById("skyCanvas");
+      const skyCtx = skyCanvas.getContext("2d");
+      const clockBezel = document.getElementById("clockBezel");
+      const clockScreen = document.getElementById("clockScreen");
+      const prayerArea = document.getElementById("prayerArea");
+      const prayerListView = document.getElementById("prayerListView");
+      const analogDialView = document.getElementById("analogDialView");
+      const apiStatusDot = document.getElementById("apiStatusDot");
+      const apiStatusText = document.getElementById("apiStatusText");
+      const dayPhaseBadge = document.getElementById("dayPhaseBadge");
+      const hijriOffsetBadge = document.getElementById("hijriOffsetBadge");
+      const clockHM = document.getElementById("clockHM");
+      const clockSec = document.getElementById("clockSec");
+      const clockAmPm = document.getElementById("clockAmPm");
+      const gregorianDateEl = document.getElementById("gregorianDate");
+      const cityTag = document.getElementById("cityTag");
+      const hijriDateText = document.getElementById("hijriDateText");
+      const hijriWeekday = document.getElementById("hijriWeekday");
+      const sunsetDayNote = document.getElementById("sunsetDayNote");
+      const moonIllumText = document.getElementById("moonIllumText");
+      const moonPhaseName = document.getElementById("moonPhaseName");
+      const moonSvgContainer = document.getElementById("moonSvgContainer");
+      const bottomBanner = document.getElementById("bottomBanner");
+      const bannerText = document.getElementById("bannerText");
+      const bannerStopBtn = document.getElementById("bannerStopBtn");
+
+      const toggleFaceBtn = document.getElementById("toggleFaceBtn");
+      const testAzanBtn = document.getElementById("testAzanBtn");
+      const wakeLockBtn = document.getElementById("wakeLockBtn");
+      const fullscreenBtn = document.getElementById("fullscreenBtn");
+      const toggleSettingsBtn = document.getElementById("toggleSettingsBtn");
+      const settingsPanel = document.getElementById("settingsPanel");
+
+      const inputCity = document.getElementById("inputCity");
+      const inputCountry = document.getElementById("inputCountry");
+      const inputHijriOffset = document.getElementById("inputHijriOffset");
+      const inputFaceMode = document.getElementById("inputFaceMode");
+      const syncNowBtn = document.getElementById("syncNowBtn");
+      const autoDetectBtn = document.getElementById("autoDetectBtn");
+      const azanFileInput = document.getElementById("azanFileInput");
+      const inputVolume = document.getElementById("inputVolume");
+      const volumeLabel = document.getElementById("volumeLabel");
+      const inputAlertEnabled = document.getElementById("inputAlertEnabled");
+      const clearAudioBtn = document.getElementById("clearAudioBtn");
+      const audioStatusText = document.getElementById("audioStatusText");
+      const azanAudioPlayer = document.getElementById("azanAudioPlayer");
+
+      const timeInputs = {
+        Fajr: document.getElementById("timeFajr"),
+        Dhuhr: document.getElementById("timeDhuhr"),
+        Asr: document.getElementById("timeAsr"),
+        Maghrib: document.getElementById("timeMaghrib"),
+        Isha: document.getElementById("timeIsha")
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(DEFAULT_STATE);
+          const p = JSON.parse(raw);
+          return {
+            ...structuredClone(DEFAULT_STATE),
+            ...p,
+            timings: { ...DEFAULT_STATE.timings, ...(p.timings || {}) }
+          };
+        } catch {
+          return structuredClone(DEFAULT_STATE);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {}
+      }
+
+      function openAudioDB() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            req.result.createObjectStore(STORE_NAME);
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function saveCustomAudioBlob(file) {
+        const db = await openAudioDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          tx.objectStore(STORE_NAME).put(file, AUDIO_KEY);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function loadCustomAudioBlob() {
+        try {
+          const db = await openAudioDB();
+          return await new Promise((resolve) => {
+            const tx = db.transaction(STORE_NAME, "readonly");
+            const req = tx.objectStore(STORE_NAME).get(AUDIO_KEY);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          });
+        } catch {
+          return null;
+        }
+      }
+
+      async function clearCustomAudioBlob() {
+        try {
+          const db = await openAudioDB();
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          tx.objectStore(STORE_NAME).delete(AUDIO_KEY);
+        } catch {}
+      }
+
+      async function restoreSavedAudio() {
+        const blob = await loadCustomAudioBlob();
+        if (blob) {
+          if (customAudioUrl) URL.revokeObjectURL(customAudioUrl);
+          customAudioUrl = URL.createObjectURL(blob);
+          azanAudioPlayer.src = customAudioUrl;
+          audioStatusText.textContent = `Loaded: ${state.audioFileName || blob.name || "Custom Azan"}`;
+        } else {
+          audioStatusText.textContent = "Using built-in chime";
+        }
+      }
+
+      function parseMinutes(hhmm) {
+        const [h, m] = (hhmm || "00:00").split(":").map(Number);
+        return (h || 0) * 60 + (m || 0);
+      }
+
+      function formatDateKey(d) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+
+      function gregorianToJulianDay(year, month, day) {
+        if (month <= 2) { year -= 1; month += 12; }
+        const A = Math.floor(year / 100);
+        const B = 2 - A + Math.floor(A / 4);
+        return Math.floor(365.25 * (year + 4716)) + Math.floor(30.6001 * (month + 1)) + day + B - 1524.5;
+      }
+
+      function computeTabularHijri(dateObj, extraShift = 0) {
+        const shifted = new Date(dateObj.getTime() + extraShift * 86400000);
+        const jd = Math.floor(gregorianToJulianDay(shifted.getFullYear(), shifted.getMonth() + 1, shifted.getDate()) + 0.5);
+        const l = jd - 1948440 + 10632;
+        const n = Math.floor((l - 1) / 10631);
+        const l2 = l - 10631 * n + 354;
+        const j = (Math.floor((10985 - l2) / 5316)) * (Math.floor((50 * l2) / 17719)) +
+                  (Math.floor(l2 / 5670)) * (Math.floor((43 * l2) / 15238));
+        const l3 = l2 - (Math.floor((30 - j) / 15)) * (Math.floor((17719 * j) / 50)) -
+                   (Math.floor(j / 16)) * (Math.floor((15238 * j) / 43)) + 29;
+        const month = Math.floor((24 * l3) / 709);
+        const day = l3 - Math.floor((709 * month) / 24);
+        const year = 30 * n + j - 30;
+        return {
+          day,
+          monthNumber: month,
+          monthEn: HIJRI_MONTHS[(month - 1 + 12) % 12],
+          year,
+          weekdayEn: ISLAMIC_WEEKDAYS[shifted.getDay()]
+        };
+      }
+
+      function getEffectiveHijri(now) {
+        const isPostMaghrib = (now.getHours() * 60 + now.getMinutes()) >= parseMinutes(state.timings.Maghrib);
+        const totalOffset = Number(state.hijriOffset || 0) + (isPostMaghrib ? 1 : 0);
+        if (state.apiHijri && state.apiHijri.gregorianKey === formatDateKey(now) && totalOffset === 0) {
+          return { ...state.apiHijri, isPostMaghrib };
+        }
+        return { ...computeTabularHijri(now, totalOffset), isPostMaghrib };
+      }
+
+      function calculateMoonData(dateObj) {
+        const synodicMonth = 29.530588853;
+        const knownNewMoon = Date.UTC(2000, 0, 6, 18, 14, 0);
+        let phase = (((dateObj.getTime() - knownNewMoon) / 86400000) % synodicMonth) / synodicMonth;
+        if (phase < 0) phase += 1;
+        const illumination = 0.5 * (1 - Math.cos(2 * Math.PI * phase));
+        let name = "New Moon";
+        if (phase < 0.03 || phase > 0.97) name = "New Moon";
+        else if (phase < 0.22) name = "Waxing Crescent";
+        else if (phase < 0.28) name = "First Quarter";
+        else if (phase < 0.47) name = "Waxing Gibbous";
+        else if (phase < 0.53) name = "Full Moon";
+        else if (phase < 0.72) name = "Waning Gibbous";
+        else if (phase < 0.78) name = "Last Quarter";
+        else name = "Waning Crescent";
+        return { phase, illumination, name };
+      }
+
+      let moonSeq = 0;
+      function renderMoonSVG(phase, illumination) {
+        moonSeq += 1;
+        const clipId = `moonClip_${moonSeq}`;
+        const r = 18, cx = 22, cy = 22;
+        let litPath = "";
+        if (illumination > 0.015) {
+          const isWaxing = phase <= 0.5;
+          const k = Math.cos(2 * Math.PI * phase);
+          const rx = Math.abs(k) * r;
+          const outerSweep = isWaxing ? 1 : 0;
+          const innerSweep = k > 0 ? (isWaxing ? 0 : 1) : (isWaxing ? 1 : 0);
+          litPath = `<path d="M ${cx} ${cy - r} A ${r} ${r} 0 0 ${outerSweep} ${cx} ${cy + r} A ${rx.toFixed(2)} ${r} 0 0 ${innerSweep} ${cx} ${cy - r} Z" fill="#dde3ea" />`;
+        }
+        return `<svg width="36" height="36" viewBox="0 0 44 44"><defs><clipPath id="${clipId}"><circle cx="${cx}" cy="${cy}" r="${r}" /></clipPath></defs><circle cx="${cx}" cy="${cy}" r="${r}" fill="#5a5d62" /><g clip-path="url(#${clipId})">${litPath}</g><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#424549" stroke-width="2.5" /></svg>`;
+      }
+
+      function renderSky(now) {
+        const rect = skyCanvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(1, Math.round(rect.width * dpr));
+        const h = Math.max(1, Math.round(rect.height * dpr));
+        if (skyCanvas.width !== w || skyCanvas.height !== h) {
+          skyCanvas.width = w;
+          skyCanvas.height = h;
+        }
+        const nowMins = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+        const fajr = parseMinutes(state.timings.Fajr);
+        const asr = parseMinutes(state.timings.Asr);
+        const maghrib = parseMinutes(state.timings.Maghrib);
+        const isha = parseMinutes(state.timings.Isha);
+
+        let top = "#1d4ed8", mid = "#60a5fa", bottom = "#fde68a", label = "Daytime";
+        if (nowMins < fajr - 30 || nowMins >= isha) {
+          top = "#040814"; mid = "#0b152c"; bottom = "#15223d"; label = "Night";
+        } else if (nowMins < asr) {
+          top = "#0369a1"; mid = "#38bdf8"; bottom = "#bae6fd"; label = "Morning / Midday";
+        } else if (nowMins >= maghrib - 20 && nowMins <= maghrib + 20) {
+          top = "#1e1b4b"; mid = "#9d174d"; bottom = "#f97316"; label = "Sunset";
+        }
+        dayPhaseBadge.textContent = label;
+
+        const grad = skyCtx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, top);
+        grad.addColorStop(0.55, mid);
+        grad.addColorStop(1, bottom);
+        skyCtx.fillStyle = grad;
+        skyCtx.fillRect(0, 0, w, h);
+      }
+
+      function getNextPrayerInfo(now) {
+        const nowSecs = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+        for (const name of PRAYER_ORDER) {
+          const pSecs = parseMinutes(state.timings[name]) * 60;
+          if (pSecs > nowSecs) return { name, remainingSecs: pSecs - nowSecs };
+        }
+        const fajrSecs = parseMinutes(state.timings.Fajr) * 60;
+        return { name: "Fajr", remainingSecs: (86400 - nowSecs) + fajrSecs };
+      }
+
+      function renderPrayerList(nextName) {
+        prayerListView.innerHTML = PRAYER_ORDER.map((name) => {
+          const isNext = name === nextName;
+          const isAlert = activeAlertPrayer === name;
+          return `<div class="prayer-row ${isNext ? "next-prayer" : ""} ${isAlert ? "active-alert" : ""}"><div class="prayer-name-cell"><span>${name} (${PRAYER_URDU[name]})</span>${isNext ? `<span class="next-pill">Next</span>` : ""}</div><span class="prayer-time-val">${state.timings[name]}</span></div>`;
+        }).join("");
+      }
+
+      function renderAnalogDial(now, nextName) {
+        const vbW = 240, vbH = 166, cx = 120, cy = 83, dialR = 54, boxW = 32, boxH = 13.2, minClearGap = 2.4;
+        let hourTicks = "";
+        for (let i = 0; i < 12; i++) {
+          const val = i === 0 ? 12 : i;
+          const rad = (i * 30 - 90) * (Math.PI / 180);
+          const x1 = cx + Math.cos(rad) * (dialR - 4.0), y1 = cy + Math.sin(rad) * (dialR - 4.0);
+          const x2 = cx + Math.cos(rad) * dialR, y2 = cy + Math.sin(rad) * dialR;
+          const numX = cx + Math.cos(rad) * (dialR - 11.0), numY = cy + Math.sin(rad) * (dialR - 11.0);
+          hourTicks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="rgba(255,255,255,0.52)" stroke-width="${i % 3 === 0 ? 2 : 1.2}" /><text x="${numX.toFixed(1)}" y="${numY.toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="${i % 3 === 0 ? "#fef08a" : "#f8fafc"}" font-size="${i % 3 === 0 ? "7.4" : "6.4"}" font-weight="700">${val}</text>`;
+        }
+
+        const placedBoxes = [];
+        const prayerNodes = PRAYER_ORDER.map((name) => {
+          const [hh, mm] = state.timings[name].split(":").map(Number);
+          const rad = (((hh % 12) + mm / 60) * 30 - 90) * (Math.PI / 180);
+          const ux = Math.cos(rad), uy = Math.sin(rad);
+          let rDist = dialR + Math.hypot(boxW / 2, boxH / 2) + minClearGap;
+          let lblX = cx + ux * rDist, lblY = cy + uy * rDist;
+          for (let iter = 0; iter < 16; iter++) {
+            lblX = cx + ux * rDist; lblY = cy + uy * rDist;
+            const nearX = Math.max(lblX - boxW / 2, Math.min(lblX + boxW / 2, cx));
+            const nearY = Math.max(lblY - boxH / 2, Math.min(lblY + boxH / 2, cy));
+            const tooClose = Math.hypot(nearX - cx, nearY - cy) < dialR + minClearGap;
+            const collides = placedBoxes.some((p) => Math.abs(lblX - p.x) < boxW + 1.5 && Math.abs(lblY - p.y) < boxH + 1.5);
+            if (!tooClose && !collides) break;
+            rDist += 2.2;
+          }
+          lblX = Math.max(boxW / 2 + 1.5, Math.min(vbW - boxW / 2 - 1.5, lblX));
+          lblY = Math.max(boxH / 2 + 1.5, Math.min(vbH - boxH / 2 - 1.5, lblY));
+          placedBoxes.push({ x: lblX, y: lblY });
+          const dotX = cx + ux * dialR, dotY = cy + uy * dialR;
+          const color = activeAlertPrayer === name ? "#f87171" : (name === nextName ? "#38bdf8" : "#fde047");
+          return `<g><line x1="${cx}" y1="${cy}" x2="${dotX.toFixed(1)}" y2="${dotY.toFixed(1)}" stroke="${color}" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="2,2" /><circle cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="2.8" fill="${color}" /><rect x="${(lblX - boxW / 2).toFixed(1)}" y="${(lblY - boxH / 2).toFixed(1)}" width="${boxW}" height="${boxH}" rx="3.0" fill="rgba(9,15,28,0.92)" stroke="${color}" stroke-width="1" /><text x="${lblX.toFixed(1)}" y="${(lblY - 2.3).toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="${color}" font-size="6.4" font-weight="800">${PRAYER_URDU[name]}</text><text x="${lblX.toFixed(1)}" y="${(lblY + 3.6).toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="#f8fafc" font-size="4.6" font-weight="700">${state.timings[name]}</text></g>`;
+        }).join("");
+
+        const sec = now.getSeconds(), min = now.getMinutes() + sec / 60, hr = (now.getHours() % 12) + min / 60;
+        analogDialView.innerHTML = `<svg viewBox="0 0 ${vbW} ${vbH}" preserveAspectRatio="xMidYMid meet"><circle cx="${cx}" cy="${cy}" r="${dialR}" fill="rgba(9,15,28,0.68)" stroke="rgba(255,255,255,0.38)" stroke-width="1.7" />${hourTicks}${prayerNodes}<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 30}" stroke="#ffffff" stroke-width="3" stroke-linecap="round" transform="rotate(${(hr * 30).toFixed(2)} ${cx} ${cy})" /><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 44}" stroke="#7dd3fc" stroke-width="2.1" stroke-linecap="round" transform="rotate(${(min * 6).toFixed(2)} ${cx} ${cy})" /><line x1="${cx}" y1="${cy + 8}" x2="${cx}" y2="${cy - 49}" stroke="#fbbf24" stroke-width="1.15" stroke-linecap="round" transform="rotate(${(sec * 6).toFixed(2)} ${cx} ${cy})" /><circle cx="${cx}" cy="${cy}" r="3.3" fill="#fbbf24" /></svg>`;
+      }
+
+      function startTone() {
+        stopTone();
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        oscCtx = oscCtx || new Ctx();
+        if (oscCtx.state === "suspended") oscCtx.resume().catch(() => {});
+        const notes = [523.25, 659.25, 783.99, 659.25];
+        let step = 0;
+        const play = () => {
+          if (!activeAlertPrayer) return;
+          const osc = oscCtx.createOscillator();
+          const gain = oscCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = notes[step % notes.length];
+          gain.gain.setValueAtTime(0.08 * Number(state.volume || 0.9), oscCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, oscCtx.currentTime + 0.6);
+          osc.connect(gain);
+          gain.connect(oscCtx.destination);
+          osc.start();
+          osc.stop(oscCtx.currentTime + 0.62);
+          step += 1;
+        };
+        play();
+        chimeTimer = setInterval(play, 750);
+      }
+
+      function stopTone() {
+        if (chimeTimer) {
+          clearInterval(chimeTimer);
+          chimeTimer = null;
+        }
+        azanAudioPlayer.pause();
+        azanAudioPlayer.currentTime = 0;
+      }
+
+      function playAlertAudio() {
+        if (!state.alertEnabled) return;
+        azanAudioPlayer.volume = Number(state.volume ?? 0.9);
+        if (customAudioUrl) {
+          azanAudioPlayer.currentTime = 0;
+          azanAudioPlayer.play().catch(() => startTone());
+        } else {
+          startTone();
+        }
+      }
+
+      function triggerAlert(name) {
+        activeAlertPrayer = name;
+        bottomBanner.classList.add("alerting");
+        bannerStopBtn.classList.remove("hidden");
+        bannerText.textContent = `Azan Time: ${name}`;
+        playAlertAudio();
+      }
+
+      function stopAlert() {
+        activeAlertPrayer = null;
+        bottomBanner.classList.remove("alerting");
+        bannerStopBtn.classList.add("hidden");
+        stopTone();
+      }
+
+      azanAudioPlayer.addEventListener("ended", () => {
+        if (activeAlertPrayer === "Test") stopAlert();
+      });
+
+      async function ensureWakeLock() {
+        if (!autoWakeEnabled || !("wakeLock" in navigator) || wakeLockSentinel) return;
+        try {
+          wakeLockSentinel = await navigator.wakeLock.request("screen");
+          wakeLockBtn.classList.add("btn-active");
+          wakeLockBtn.textContent = "🔆 Wake On";
+          wakeLockSentinel.addEventListener("release", () => {
+            wakeLockSentinel = null;
+            if (autoWakeEnabled) wakeLockBtn.textContent = "🔆 Wake Lock";
+          });
+        } catch {}
+      }
+
+      async function detectLocationOnce() {
+        try {
+          const r = await fetch("https://ipapi.co/json/");
+          if (!r.ok) throw new Error("Geo failed");
+          const g = await r.json();
+          if (g.city && g.country_name) {
+            state.city = g.city;
+            state.country = g.country_name;
+            saveState();
+            return true;
+          }
+        } catch {}
+        return false;
+      }
+
+      function syncSettingsInputs() {
+        inputCity.value = state.city;
+        inputCountry.value = state.country;
+        inputHijriOffset.value = String(state.hijriOffset);
+        inputFaceMode.value = state.faceMode;
+        inputVolume.value = String(state.volume);
+        volumeLabel.textContent = `${Math.round(Number(state.volume) * 100)}%`;
+        inputAlertEnabled.value = String(state.alertEnabled);
+        PRAYER_ORDER.forEach((p) => {
+          timeInputs[p].value = state.timings[p];
+        });
+      }
+
+      async function syncPrayers(forceAutoDetect = false) {
+        if (forceAutoDetect) {
+          state.locationLocked = false;
+          await detectLocationOnce();
+        } else if (!state.locationLocked && (!state.city || !state.country)) {
+          await detectLocationOnce();
+        }
+
+        const activeCity = state.city.trim();
+        const activeCountry = state.country.trim();
+        cityTag.textContent = activeCity || "Saved Local";
+        syncSettingsInputs();
+
+        if (!activeCity || !activeCountry) {
+          apiStatusDot.classList.add("offline");
+          apiStatusText.textContent = "Saved Schedule";
+          return;
+        }
+
+        try {
+          const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(activeCity)}&country=${encodeURIComponent(activeCountry)}`;
+          const res = await fetch(url);
+          const json = await res.json();
+          if (json.code === 200 && json.data) {
+            if (!state.manualTimesLocked) {
+              const t = json.data.timings;
+              const clean = (v) => String(v).split(" ")[0].slice(0, 5);
+              state.timings = {
+                Fajr: clean(t.Fajr),
+                Dhuhr: clean(t.Dhuhr),
+                Asr: clean(t.Asr),
+                Maghrib: clean(t.Maghrib),
+                Isha: clean(t.Isha)
+              };
+            }
+            const h = json.data.date?.hijri;
+            if (h) {
+              state.apiHijri = {
+                day: Number(h.day),
+                monthNumber: Number(h.month?.number || 1),
+                monthEn: h.month?.en || "Muharram",
+                year: Number(h.year),
+                weekdayEn: h.weekday?.en || "",
+                gregorianKey: formatDateKey(new Date())
+              };
+            }
+            saveState();
+            syncSettingsInputs();
+            apiStatusDot.classList.remove("offline");
+            apiStatusText.textContent = state.manualTimesLocked ? "Manual Times" : "Synced";
+            return;
+          }
+          throw new Error("Bad API response");
+        } catch {
+          apiStatusDot.classList.add("offline");
+          apiStatusText.textContent = "Last Saved";
+        }
+      }
+
+      function tick() {
+        const now = new Date();
+        const h24 = now.getHours();
+        const m = String(now.getMinutes()).padStart(2, "0");
+        const s = String(now.getSeconds()).padStart(2, "0");
+        clockHM.textContent = `${String(h24 % 12 || 12).padStart(2, "0")}:${m}`;
+        clockSec.textContent = s;
+        clockAmPm.textContent = h24 >= 12 ? "PM" : "AM";
+        gregorianDateEl.textContent = now.toLocaleDateString("en-GB", {
+          weekday: "short",
+          day: "numeric",
+          month: "short",
+          year: "numeric"
+        });
+
+        const hijri = getEffectiveHijri(now);
+        hijriDateText.textContent = `${hijri.day} ${hijri.monthEn} ${hijri.year} AH`;
+        hijriWeekday.textContent = hijri.weekdayEn;
+        sunsetDayNote.textContent = hijri.isPostMaghrib ? "• New Islamic Day" : "• Rolls over at Maghrib";
+        hijriOffsetBadge.textContent = `Hijri ${state.hijriOffset >= 0 ? "+" : ""}${state.hijriOffset}d`;
+
+        const moon = calculateMoonData(now);
+        moonIllumText.textContent = `${(moon.illumination * 100).toFixed(1)}%`;
+        moonPhaseName.textContent = moon.name;
+        moonSvgContainer.innerHTML = renderMoonSVG(moon.phase, moon.illumination);
+
+        const nextInfo = getNextPrayerInfo(now);
+        const remH = String(Math.floor(nextInfo.remainingSecs / 3600)).padStart(2, "0");
+        const remM = String(Math.floor((nextInfo.remainingSecs % 3600) / 60)).padStart(2, "0");
+        const remS = String(nextInfo.remainingSecs % 60).padStart(2, "0");
+        if (!activeAlertPrayer) {
+          bannerText.textContent = `Next: ${nextInfo.name} in ${remH}:${remM}:${remS}`;
+        }
+
+        const hhmm = `${String(h24).padStart(2, "0")}:${m}`;
+        for (const pName of PRAYER_ORDER) {
+          if (state.timings[pName] === hhmm && now.getSeconds() === 0) {
+            const key = `${pName}_${formatDateKey(now)}_${hhmm}`;
+            if (lastTriggeredKey !== key) {
+              lastTriggeredKey = key;
+              triggerAlert(pName);
+            }
+          }
+        }
+
+        renderSky(now);
+        const isDial = state.faceMode === "analog";
+        clockBezel.classList.toggle("dial-expanded", isDial);
+        clockScreen.classList.toggle("dial-mode", isDial);
+        prayerArea.classList.toggle("dial-active", isDial);
+        prayerListView.classList.toggle("hidden", isDial);
+        analogDialView.classList.toggle("hidden", !isDial);
+        if (isDial) renderAnalogDial(now, nextInfo.name);
+        else renderPrayerList(nextInfo.name);
+      }
+
+      // Unlock browser audio on first tap anywhere
+      document.addEventListener("pointerdown", () => {
+        if (!oscCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) oscCtx = new Ctx();
+        }
+        if (oscCtx && oscCtx.state === "suspended") oscCtx.resume().catch(() => {});
+        ensureWakeLock();
+      }, { once: true });
+
+      toggleFaceBtn.addEventListener("click", () => {
+        state.faceMode = state.faceMode === "analog" ? "list" : "analog";
+        saveState();
+        syncSettingsInputs();
+        tick();
+      });
+
+      testAzanBtn.addEventListener("click", () => {
+        if (activeAlertPrayer) {
+          stopAlert();
+        } else {
+          triggerAlert("Test");
+        }
+      });
+
+      wakeLockBtn.addEventListener("click", async () => {
+        autoWakeEnabled = !autoWakeEnabled;
+        if (!autoWakeEnabled && wakeLockSentinel) {
+          await wakeLockSentinel.release();
+          wakeLockSentinel = null;
+        }
+        wakeLockBtn.classList.toggle("btn-active", autoWakeEnabled);
+        wakeLockBtn.textContent = autoWakeEnabled ? "🔆 Wake Lock" : "☀️ Wake Off";
+        if (autoWakeEnabled) ensureWakeLock();
+      });
+
+      fullscreenBtn.addEventListener("click", () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      });
+
+      toggleSettingsBtn.addEventListener("click", () => settingsPanel.classList.toggle("open"));
+      bannerStopBtn.addEventListener("click", stopAlert);
+
+      inputCity.addEventListener("change", () => {
+        state.city = inputCity.value.trim();
+        state.locationLocked = Boolean(state.city);
+        state.manualTimesLocked = false;
+        saveState();
+        syncPrayers(false);
+      });
+
+      inputCountry.addEventListener("change", () => {
+        state.country = inputCountry.value.trim();
+        state.locationLocked = Boolean(state.city && state.country);
+        state.manualTimesLocked = false;
+        saveState();
+        syncPrayers(false);
+      });
+
+      inputHijriOffset.addEventListener("change", () => {
+        state.hijriOffset = Number(inputHijriOffset.value);
+        saveState();
+        tick();
+      });
+
+      inputFaceMode.addEventListener("change", () => {
+        state.faceMode = inputFaceMode.value;
+        saveState();
+        tick();
+      });
+
+      syncNowBtn.addEventListener("click", () => {
+        state.manualTimesLocked = false;
+        saveState();
+        syncPrayers(false);
+      });
+
+      autoDetectBtn.addEventListener("click", () => {
+        state.manualTimesLocked = false;
+        syncPrayers(true);
+      });
+
+      azanFileInput.addEventListener("change", async () => {
+        const file = azanFileInput.files?.[0];
+        if (!file) return;
+        state.audioFileName = file.name;
+        saveState();
+        await saveCustomAudioBlob(file);
+        await restoreSavedAudio();
+      });
+
+      clearAudioBtn.addEventListener("click", async () => {
+        state.audioFileName = "";
+        saveState();
+        if (customAudioUrl) {
+          URL.revokeObjectURL(customAudioUrl);
+          customAudioUrl = null;
+        }
+        azanAudioPlayer.removeAttribute("src");
+        await clearCustomAudioBlob();
+        audioStatusText.textContent = "Using built-in chime";
+      });
+
+      inputVolume.addEventListener("input", () => {
+        state.volume = Number(inputVolume.value);
+        volumeLabel.textContent = `${Math.round(state.volume * 100)}%`;
+        azanAudioPlayer.volume = state.volume;
+        saveState();
+      });
+
+      inputAlertEnabled.addEventListener("change", () => {
+        state.alertEnabled = inputAlertEnabled.value === "true";
+        saveState();
+      });
+
+      PRAYER_ORDER.forEach((p) => {
+        timeInputs[p].addEventListener("change", () => {
+          if (timeInputs[p].value) {
+            state.timings[p] = timeInputs[p].value;
+            state.manualTimesLocked = true;
+            saveState();
+            apiStatusText.textContent = "Manual Times";
+            tick();
+          }
+        });
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          ensureWakeLock();
+          tick();
+        }
+      });
+
+      syncSettingsInputs();
+      restoreSavedAudio();
+      tick();
+      setInterval(tick, 250);
+      ensureWakeLock();
+      syncPrayers(false);
+      setInterval(() => syncPrayers(false), 6 * 3600 * 1000);
+    })();
+  </script>
+</body>
+</html>
